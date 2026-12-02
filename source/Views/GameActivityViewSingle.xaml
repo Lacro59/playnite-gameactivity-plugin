@@ -27,8 +27,9 @@
     <UserControl.Resources>
         <commonpluginsshared:CompareValueConverter  x:Key="CompareValueConverter" />
         <commonpluginsshared:LocalDateTimeConverter x:Key="LocalDateTimeConverter" />
-        <converters:DateTimeToLastPlayedConverter   x:Key="DateTimeToLastPlayedConverter" />
+        <converters:DateTimeToSessionConverter      x:Key="DateTimeToSessionConverter" />
         <converters:PlayTimeToStringConverter       x:Key="PlayTimeToStringConverter" />
+
         <BooleanToVisibilityConverter               x:Key="BooleanToVisibilityConverter" />
         <commonpluginsshared:IndexConverter         x:Key="IndexConverter" />
         <converters:InvertedBoolenConverter         x:Key="InvertedBoolenConverter" />
@@ -289,14 +290,14 @@
                                     </DataTemplate>
                                 </GridViewColumn.CellTemplate>
                             </GridViewColumn>
-                            
+
                             <!-- Last session -->
-                            <GridViewColumn Width="140"
+                            <GridViewColumn Width="170"
                                             controlsShared:ListViewColumnOptions.SortMemberPath="GameLastActivity">
                                 <GridViewColumnHeader Content="{DynamicResource LOCGameActivityLvGamesLastActivity}" />
                                 <GridViewColumn.CellTemplate>
                                     <DataTemplate>
-                                        <TextBlock Text="{Binding GameLastActivity, Converter={StaticResource DateTimeToLastPlayedConverter}}"
+                                        <TextBlock Text="{Binding GameLastActivity, Converter={StaticResource DateTimeToSessionConverter}}"
                                                    ToolTip="{Binding GameLastActivity, Converter={StaticResource LocalDateTimeConverter}}"
                                                    Style="{DynamicResource ListExtendStyleTextBlock}" />
                                     </DataTemplate>
