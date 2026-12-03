@@ -79,32 +79,32 @@ Playnite タグ &quot;[GA] Ignore tracking&quot; が使用されるため、ラ�
 
     <!-- ==================== Mismatch playtime snapshots ==================== -->
 
-    <sys:String x:Key="LOCGaMismatchSnapshotsTitle">Playtime apply snapshots</sys:String>
-    <sys:String x:Key="LOCGaMismatchSnapshotsOpen">Snapshots</sys:String>
-    <sys:String x:Key="LOCGaMismatchSnapshotsOpenTooltip">Browse local Playnite playtime snapshots created before mismatch apply</sys:String>
-    <sys:String x:Key="LOCGaMismatchSnapshotsHint">Snapshots are stored locally when GameActivity overwrites Playnite playtime. Use restore, export, or view as needed.</sys:String>
-    <sys:String x:Key="LOCGaMismatchSnapshotsEmpty">No playtime snapshots yet.</sys:String>
-    <sys:String x:Key="LOCGaMismatchSnapshotsColCaptured">Captured</sys:String>
-    <sys:String x:Key="LOCGaMismatchSnapshotsColPlaytime">Playtime (before)</sys:String>
-    <sys:String x:Key="LOCGaMismatchSnapshotsColPlayCount">Play count (before)</sys:String>
-    <sys:String x:Key="LOCGaMismatchSnapshotsColLastActivity">Last activity (before)</sys:String>
-    <sys:String x:Key="LOCGaMismatchSnapshotsColAppliedPlaytime">Applied playtime</sys:String>
-    <sys:String x:Key="LOCGaMismatchSnapshotsColAppliedPlayCount">Applied play count</sys:String>
-    <sys:String x:Key="LOCGaMismatchSnapshotsRestore">Restore</sys:String>
-    <sys:String x:Key="LOCGaMismatchSnapshotsRestoreTooltip">Restore Playnite Playtime / PlayCount / LastActivity from the selected snapshot</sys:String>
-    <sys:String x:Key="LOCGaMismatchSnapshotsRestoreConfirmTitle">Restore Playnite playtime?</sys:String>
-    <sys:String x:Key="LOCGaMismatchSnapshotsRestoreConfirm">Restore Playtime / PlayCount / LastActivity for {0} from the snapshot taken on {1}?</sys:String>
-    <sys:String x:Key="LOCGaMismatchSnapshotsRestoreOk">Playnite values restored.</sys:String>
-    <sys:String x:Key="LOCGaMismatchSnapshotsRestoreFail">Restore failed.</sys:String>
-    <sys:String x:Key="LOCGaMismatchSnapshotsExport">Export</sys:String>
-    <sys:String x:Key="LOCGaMismatchSnapshotsExportTooltip">Export the selected snapshot JSON</sys:String>
-    <sys:String x:Key="LOCGaMismatchSnapshotsExportFail">Export failed.</sys:String>
-    <sys:String x:Key="LOCGaMismatchSnapshotsView">View</sys:String>
-    <sys:String x:Key="LOCGaMismatchSnapshotsViewTooltip">Open the selected snapshot JSON</sys:String>
-    <sys:String x:Key="LOCGaMismatchSnapshotsRefresh">Refresh</sys:String>
-    <sys:String x:Key="LOCGaMismatchSnapshotsRefreshTooltip">Reload snapshots from disk</sys:String>
-    <sys:String x:Key="LOCGaMismatchSnapshotsOpenFolder">Open folder</sys:String>
-    <sys:String x:Key="LOCGaMismatchSnapshotsOpenFolderTooltip">Open the local snapshots folder</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsTitle">プレイ時間適用時のスナップショット</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsOpen">スナップショット</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsOpenTooltip">不一致の修正を適用する前に作成された、Playnite のプレイ時間のローカルスナップショットを参照</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsHint">GameActivity が Playnite のプレイ時間を上書きする際に、スナップショットがローカルに保存されます。必要に応じて復元、エクスポート、表示を行ってください。</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsEmpty">プレイ時間のスナップショットはまだありません。</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsColCaptured">保存日時</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsColPlaytime">プレイ時間（適用前）</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsColPlayCount">プレイ回数（適用前）</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsColLastActivity">最終アクティビティ（適用前）</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsColAppliedPlaytime">適用したプレイ時間</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsColAppliedPlayCount">適用したプレイ回数</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsRestore">復元</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsRestoreTooltip">選択したスナップショットから Playnite のプレイ時間 / プレイ回数 / 最終アクティビティを復元</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsRestoreConfirmTitle">Playnite のプレイ時間を復元しますか？</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsRestoreConfirm">{1} に取得したスナップショットから、{0} のプレイ時間 / プレイ回数 / 最終アクティビティを復元しますか？</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsRestoreOk">Playnite の値を復元しました。</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsRestoreFail">復元に失敗しました。</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsExport">エクスポート</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsExportTooltip">選択したスナップショットを JSON 形式でエクスポート</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsExportFail">エクスポートに失敗しました。</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsView">表示</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsViewTooltip">選択したスナップショットの JSON ファイルを開く</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsRefresh">更新</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsRefreshTooltip">ディスクからスナップショットを再読み込み</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsOpenFolder">フォルダーを開く</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsOpenFolderTooltip">ローカルのスナップショットフォルダーを開く</sys:String>
 
     <!-- ==================== GameActivityViewSingle — dual playtime ==================== -->
 
