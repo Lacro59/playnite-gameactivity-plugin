@@ -323,7 +323,6 @@ Use when several devices share the same Sensor ID (e.g. multiple GPUs). Decimal 
 
     <!-- Group header labels for the two filter bar rows -->
     <sys:String x:Key="LOCGameActivityGroupUsage">占用率</sys:String>
-    <sys:String x:Key="LOCGameActivitySaveChartSeries">Save series selection</sys:String>
     <sys:String x:Key="LOCGameActivityGroupTempPower">温度/功耗</sys:String>
     <sys:String x:Key="LOCGameActivityGroupLogSensors">温度/功率/帧率低值</sys:String>
 
