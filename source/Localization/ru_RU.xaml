@@ -325,7 +325,6 @@
 
     <!-- Group header labels for the two filter bar rows -->
     <sys:String x:Key="LOCGameActivityGroupUsage">Использование</sys:String>
-    <sys:String x:Key="LOCGameActivitySaveChartSeries">Сохранить выбор ряда данных</sys:String>
     <sys:String x:Key="LOCGameActivityGroupTempPower">Темп / Мощность</sys:String>
     <sys:String x:Key="LOCGameActivityGroupLogSensors">Темп / Мощность / FPS низш.</sys:String>
 
