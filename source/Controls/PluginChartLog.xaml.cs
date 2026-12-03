@@ -31,6 +31,8 @@ namespace GameActivity.Controls
         // Plugin database wiring
         // ──────────────────────────────────────────────────────────────────────
 
+        private static readonly ILogger Logger = LogManager.GetLogger();
+
         private GameActivityDatabase PluginDatabase => GameActivity.PluginDatabase;
         protected override IPluginDatabase pluginDatabase => PluginDatabase;
 
@@ -507,6 +509,9 @@ namespace GameActivity.Controls
             var settings = PluginDatabase.PluginSettings;
             if (settings == null)
             {
+                Logger.Warn(
+                    "[ChartLog][persist-series] PluginSettings is null — series visibility not saved"
+                );
                 return;
             }
 
@@ -521,7 +526,20 @@ namespace GameActivity.Controls
             settings.ViewChartLogDisplayFps1PercentLow = DisplayFps1PercentLow;
             settings.ViewChartLogDisplayFps0Point1PercentLow = DisplayFps0Point1PercentLow;
 
-            PluginDatabase.PersistSettingsAction?.Invoke();
+            if (PluginDatabase.PersistSettingsAction == null)
+            {
+                Logger.Warn(
+                    "[ChartLog][persist-series] PersistSettingsAction is null — preference not flushed to disk"
+                );
+                return;
+            }
+
+            PluginDatabase.PersistSettingsAction.Invoke();
+            Common.LogDebug(
+                $"[ChartLog][persist-series] cpu={DisplayCpu} gpu={DisplayGpu} ram={DisplayRam} fps={DisplayFps} "
+                    + $"cpuT={DisplayCpuT} gpuT={DisplayGpuT} cpuP={DisplayCpuP} gpuP={DisplayGpuP} "
+                    + $"fps1={DisplayFps1PercentLow} fps01={DisplayFps0Point1PercentLow}"
+            );
         }
 
         // ── Filter bar slide animation triggered by UseControls changes ────────
@@ -617,7 +635,6 @@ namespace GameActivity.Controls
             }
 
             ControlDataContext.ShowNavBar = showNavBar;
-            ControlDataContext.ShowSaveViewSeriesButton = IgnoreSettings;
             ControlDataContext.NavLabel = string.Empty;
 
             // ── Resolve effective abscissa limit and push to nav bar ───────
@@ -1297,72 +1314,73 @@ namespace GameActivity.Controls
 
         #region Chart visibility
 
-        /// <summary>Toggles CPU series visibility.</summary>
+        /// <summary>Toggles CPU series visibility and persists view settings when applicable.</summary>
         public void ToggleCpu()
         {
             DisplayCpu = !DisplayCpu;
+            PersistViewSeriesVisibility();
         }
 
-        /// <summary>Toggles GPU series visibility.</summary>
+        /// <summary>Toggles GPU series visibility and persists view settings when applicable.</summary>
         public void ToggleGpu()
         {
             DisplayGpu = !DisplayGpu;
+            PersistViewSeriesVisibility();
         }
 
-        /// <summary>Toggles RAM series visibility.</summary>
+        /// <summary>Toggles RAM series visibility and persists view settings when applicable.</summary>
         public void ToggleRam()
         {
             DisplayRam = !DisplayRam;
+            PersistViewSeriesVisibility();
         }
 
-        /// <summary>Toggles FPS series visibility.</summary>
+        /// <summary>Toggles FPS series visibility and persists view settings when applicable.</summary>
         public void ToggleFps()
         {
             DisplayFps = !DisplayFps;
+            PersistViewSeriesVisibility();
         }
 
-        /// <summary>Toggles CPU temperature series visibility.</summary>
+        /// <summary>Toggles CPU temperature series visibility and persists view settings when applicable.</summary>
         public void ToggleCpuT()
         {
             DisplayCpuT = !DisplayCpuT;
+            PersistViewSeriesVisibility();
         }
 
-        /// <summary>Toggles GPU temperature series visibility.</summary>
+        /// <summary>Toggles GPU temperature series visibility and persists view settings when applicable.</summary>
         public void ToggleGpuT()
         {
             DisplayGpuT = !DisplayGpuT;
+            PersistViewSeriesVisibility();
         }
 
-        /// <summary>Toggles CPU power series visibility.</summary>
+        /// <summary>Toggles CPU power series visibility and persists view settings when applicable.</summary>
         public void ToggleCpuP()
         {
             DisplayCpuP = !DisplayCpuP;
+            PersistViewSeriesVisibility();
         }
 
-        /// <summary>Toggles GPU power series visibility.</summary>
+        /// <summary>Toggles GPU power series visibility and persists view settings when applicable.</summary>
         public void ToggleGpuP()
         {
             DisplayGpuP = !DisplayGpuP;
+            PersistViewSeriesVisibility();
         }
 
-        /// <summary>Toggles FPS 1% Low series visibility.</summary>
+        /// <summary>Toggles FPS 1% Low series visibility and persists view settings when applicable.</summary>
         public void ToggleFps1PercentLow()
         {
             DisplayFps1PercentLow = !DisplayFps1PercentLow;
+            PersistViewSeriesVisibility();
         }
 
-        /// <summary>Toggles FPS 0.1% Low series visibility.</summary>
+        /// <summary>Toggles FPS 0.1% Low series visibility and persists view settings when applicable.</summary>
         public void ToggleFps0Point1PercentLow()
         {
             DisplayFps0Point1PercentLow = !DisplayFps0Point1PercentLow;
-        }
-
-        /// <summary>
-        /// Persists the current series selection for view windows (<see cref="IgnoreSettings"/>).
-        /// Invoked by the Usage-row Save button — no-op on theme integration charts.
-        /// </summary>
-        public void SaveViewSeriesVisibility()
-        {
             PersistViewSeriesVisibility();
         }
 
@@ -1754,17 +1772,6 @@ namespace GameActivity.Controls
             set => SetValue(ref _hasNoData, value);
         }
 
-        private bool _showSaveViewSeriesButton;
-
-        /// <summary>
-        /// When true, shows the Usage-row Save button (view windows with <c>IgnoreSettings</c> only).
-        /// </summary>
-        public bool ShowSaveViewSeriesButton
-        {
-            get => _showSaveViewSeriesButton;
-            set => SetValue(ref _showSaveViewSeriesButton, value);
-        }
-
         // ── RelayCommands ─────────────────────────────────────────────────────
 
         /// <summary>Bound to the CPU toggle button in the filter bar.</summary>
@@ -1797,9 +1804,6 @@ namespace GameActivity.Controls
         /// <summary>Bound to the FPS 0.1% Low toggle in the filter bar.</summary>
         public RelayCommand CmdToggleFps0Point1PercentLow { get; }
 
-        /// <summary>Persists view-window series selection (<c>ViewChartLog*</c>).</summary>
-        public RelayCommand CmdSaveViewSeries { get; }
-
         /// <summary>
         /// Initializes a new instance of the <see cref="PluginChartLogDataContext"/> class.
         /// Wires up commands for toggling sensor series visibility.
@@ -1821,7 +1825,6 @@ namespace GameActivity.Controls
             CmdToggleFps0Point1PercentLow = new RelayCommand(
                 () => _control?.ToggleFps0Point1PercentLow()
             );
-            CmdSaveViewSeries = new RelayCommand(() => _control?.SaveViewSeriesVisibility());
         }
 
         private PluginChartLog _control;
