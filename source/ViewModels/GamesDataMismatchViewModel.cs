@@ -1,15 +1,16 @@
-﻿using CommonPluginsShared;
+using CommonPluginsShared;
+using CommonPluginsShared.Commands;
 using GameActivity.Models;
 using GameActivity.Services;
+using GameActivity.Views;
 using Playnite.SDK;
 using Playnite.SDK.Models;
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Linq;
 using System.Windows;
-using System.Collections.Generic;
-using CommonPluginsShared.Commands;
 
 namespace GameActivity.ViewModels
 {
@@ -73,6 +74,11 @@ namespace GameActivity.ViewModels
         /// </summary>
         public RelayCommand ApplyAllCommand { get; }
 
+        /// <summary>
+        /// Opens the local mismatch playtime snapshot history (restore / export / view).
+        /// </summary>
+        public RelayCommand OpenSnapshotsCommand { get; }
+
         // ── Constructor ──────────────────────────────────────────────────────────
 
         public GamesDataMismatchViewModel()
@@ -80,6 +86,7 @@ namespace GameActivity.ViewModels
             ApplySingleCommand = new RelayCommand<Guid>(ExecuteApplySingle);
             IgnoreCommand = new RelayCommand<Guid>(ExecuteIgnore);
             ApplyAllCommand = new RelayCommand(ExecuteApplyAll, () => HasData);
+            OpenSnapshotsCommand = new RelayCommand(ExecuteOpenSnapshots);
             RefreshData();
         }
 
@@ -124,6 +131,40 @@ namespace GameActivity.ViewModels
                 }
 
                 Logger.Info($"ApplySingle – applied GA data for game {id}.");
+                RefreshData();
+            }
+            catch (Exception ex)
+            {
+                Common.LogError(ex, false, true, PluginDatabase.PluginName);
+            }
+        }
+
+        /// <summary>
+        /// Opens the snapshot history dialog, then refreshes the mismatch list.
+        /// </summary>
+        private void ExecuteOpenSnapshots()
+        {
+            try
+            {
+                Common.LogDebug("[MismatchSnapshot][ui] open history dialog");
+
+                WindowOptions windowOptions = new WindowOptions
+                {
+                    ShowMinimizeButton = false,
+                    ShowMaximizeButton = true,
+                    ShowCloseButton = true,
+                    CanBeResizable = true,
+                    Width = 980,
+                    Height = 560,
+                    WindowPersistenceKey = "GameActivity.MismatchPlaytimeSnapshots"
+                };
+
+                MismatchPlaytimeSnapshotsView viewExtension = new MismatchPlaytimeSnapshotsView();
+                Window windowExtension = PlayniteUiHelper.CreateExtensionWindow(
+                    ResourceProvider.GetString("LOCGaMismatchSnapshotsTitle"),
+                    viewExtension,
+                    windowOptions);
+                _ = windowExtension.ShowDialog();
                 RefreshData();
             }
             catch (Exception ex)
@@ -237,6 +278,12 @@ namespace GameActivity.ViewModels
             if (ga == null || game == null)
             {
                 Logger.Warn($"ApplyToDatabase – skipping {id}: GA={ga != null}, Game={game != null}.");
+                return false;
+            }
+
+            if (!MismatchPlaytimeSnapshotStore.TrySaveBeforeApply(game, ga))
+            {
+                Logger.Warn($"[MismatchSnapshot][apply] saveFailed gameId={id} — aborting Playnite overwrite.");
                 return false;
             }
 

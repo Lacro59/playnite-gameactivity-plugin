@@ -1,0 +1,217 @@
+<UserControl x:Class="GameActivity.Views.MismatchPlaytimeSnapshotsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:vm="clr-namespace:GameActivity.ViewModels"
+             xmlns:controlsShared="clr-namespace:CommonPluginsShared.Controls"
+             xmlns:converters="clr-namespace:CommonPlayniteShared.Converters"
+             xmlns:convertersShared="clr-namespace:CommonPluginsShared.Converters"
+             xmlns:commands="clr-namespace:CommonPluginsShared.Commands"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:MismatchPlaytimeSnapshotsViewModel}"
+             d:DesignHeight="520" d:DesignWidth="960"
+             Background="{DynamicResource WindowBackgourndBrush}">
+
+    <UserControl.Resources>
+        <converters:PlayTimeToStringConverter x:Key="PlayTimeToStringConverter" />
+        <convertersShared:LocalDateTimeConverter x:Key="LocalDateTimeConverter" />
+    </UserControl.Resources>
+
+    <Border Style="{DynamicResource TopSeparatorBorder}"
+            Margin="0,8,0,0">
+        <DockPanel LastChildFill="True" Margin="10">
+
+            <Border DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                <DockPanel LastChildFill="False" Margin="0,6,0,0">
+                    <Button DockPanel.Dock="Right"
+                            Content="{DynamicResource LOCCloseLabel}"
+                            Style="{DynamicResource SecondaryButton}"
+                            Command="{x:Static commands:CommandsWindows.CloseHostWindow}"
+                            CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=UserControl}}" />
+
+                    <Button DockPanel.Dock="Right"
+                            Style="{DynamicResource PrimaryButton}"
+                            Margin="0,0,8,0"
+                            Command="{Binding RestoreCommand}"
+                            ToolTip="{DynamicResource LOCGaMismatchSnapshotsRestoreTooltip}">
+                        <TextBlock Text="{DynamicResource LOCGaMismatchSnapshotsRestore}"
+                                   Style="{DynamicResource BaseTextBlockStyle}" />
+                    </Button>
+
+                    <Button DockPanel.Dock="Right"
+                            Style="{DynamicResource SecondaryButton}"
+                            Margin="0,0,8,0"
+                            Command="{Binding ExportCommand}"
+                            ToolTip="{DynamicResource LOCGaMismatchSnapshotsExportTooltip}">
+                        <TextBlock Text="{DynamicResource LOCGaMismatchSnapshotsExport}"
+                                   Style="{DynamicResource BaseTextBlockStyle}" />
+                    </Button>
+
+                    <Button DockPanel.Dock="Right"
+                            Style="{DynamicResource SecondaryButton}"
+                            Margin="0,0,8,0"
+                            Command="{Binding ViewCommand}"
+                            ToolTip="{DynamicResource LOCGaMismatchSnapshotsViewTooltip}">
+                        <TextBlock Text="{DynamicResource LOCGaMismatchSnapshotsView}"
+                                   Style="{DynamicResource BaseTextBlockStyle}" />
+                    </Button>
+
+                    <Button DockPanel.Dock="Left"
+                            Style="{DynamicResource SecondaryButton}"
+                            Command="{Binding RefreshCommand}"
+                            ToolTip="{DynamicResource LOCGaMismatchSnapshotsRefreshTooltip}">
+                        <StackPanel Orientation="Horizontal">
+                            <ContentControl Content="{DynamicResource UpdateDbIcon}"
+                                            VerticalAlignment="Center"
+                                            Margin="0,0,6,0" />
+                            <TextBlock Text="{DynamicResource LOCGaMismatchSnapshotsRefresh}"
+                                       Style="{DynamicResource BaseTextBlockStyle}"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button DockPanel.Dock="Left"
+                            Style="{DynamicResource SecondaryButton}"
+                            Margin="8,0,0,0"
+                            Command="{Binding OpenFolderCommand}"
+                            ToolTip="{DynamicResource LOCGaMismatchSnapshotsOpenFolderTooltip}">
+                        <StackPanel Orientation="Horizontal">
+                            <ContentControl Content="{DynamicResource OpenFolderIcon}"
+                                            VerticalAlignment="Center"
+                                            Margin="0,0,6,0" />
+                            <TextBlock Text="{DynamicResource LOCGaMismatchSnapshotsOpenFolder}"
+                                       Style="{DynamicResource BaseTextBlockStyle}"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </DockPanel>
+            </Border>
+
+            <TextBlock DockPanel.Dock="Top"
+                       Text="{DynamicResource LOCGaMismatchSnapshotsHint}"
+                       Style="{DynamicResource BaseTextBlockStyle}"
+                       Foreground="{DynamicResource TextBrushDarker}"
+                       Margin="0,0,0,8"
+                       TextWrapping="Wrap" />
+
+            <Grid>
+                <controlsShared:ListViewExtend Style="{StaticResource {x:Type ListView}}"
+                                               ItemsSource="{Binding Items}"
+                                               SelectedItem="{Binding SelectedItem}"
+                                               SelectionMode="Single"
+                                               FontSize="13"
+                                               BorderThickness="1"
+                                               BorderBrush="{DynamicResource NormalBorderBrush}"
+                                               Background="{DynamicResource ControlBackgroundBrush}"
+                                               Foreground="{DynamicResource TextBrush}"
+                                               ColumnManagementMenuEnable="False"
+                                               SortingEnable="True"
+                                               SortingDefaultDataName="CapturedAtUtc"
+                                               SortingSortDirection="Descending">
+                    <ListView.View>
+                        <GridView>
+                            <GridViewColumn Width="220"
+                                            controlsShared:ListViewColumnOptions.SortMemberPath="GameName">
+                                <GridViewColumnHeader Content="{DynamicResource LOCGameNameTitle}" />
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding GameName}"
+                                                   Style="{DynamicResource BaseTextBlockStyle}"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   Padding="8,6" />
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+
+                            <GridViewColumn Width="150"
+                                            controlsShared:ListViewColumnOptions.SortMemberPath="CapturedAtUtc">
+                                <GridViewColumnHeader Content="{DynamicResource LOCGaMismatchSnapshotsColCaptured}" />
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding CapturedAtUtc, Converter={StaticResource LocalDateTimeConverter}}"
+                                                   Style="{DynamicResource BaseTextBlockStyle}"
+                                                   Padding="8,6" />
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+
+                            <GridViewColumn Width="120"
+                                            controlsShared:ListViewColumnOptions.SortMemberPath="Playtime">
+                                <GridViewColumnHeader Content="{DynamicResource LOCGaMismatchSnapshotsColPlaytime}" />
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Playtime, Converter={StaticResource PlayTimeToStringConverter}}"
+                                                   Style="{DynamicResource BaseTextBlockStyle}"
+                                                   HorizontalAlignment="Right"
+                                                   Padding="8,6" />
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+
+                            <GridViewColumn Width="100"
+                                            controlsShared:ListViewColumnOptions.SortMemberPath="PlayCount">
+                                <GridViewColumnHeader Content="{DynamicResource LOCGaMismatchSnapshotsColPlayCount}" />
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding PlayCount}"
+                                                   Style="{DynamicResource BaseTextBlockStyle}"
+                                                   HorizontalAlignment="Right"
+                                                   Padding="8,6" />
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+
+                            <GridViewColumn Width="150"
+                                            controlsShared:ListViewColumnOptions.SortMemberPath="LastActivity">
+                                <GridViewColumnHeader Content="{DynamicResource LOCGaMismatchSnapshotsColLastActivity}" />
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding LastActivity, Converter={StaticResource LocalDateTimeConverter}, TargetNullValue=-}"
+                                                   Style="{DynamicResource BaseTextBlockStyle}"
+                                                   Padding="8,6" />
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+
+                            <GridViewColumn Width="120"
+                                            controlsShared:ListViewColumnOptions.SortMemberPath="AppliedPlaytime">
+                                <GridViewColumnHeader Content="{DynamicResource LOCGaMismatchSnapshotsColAppliedPlaytime}" />
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding AppliedPlaytime, Converter={StaticResource PlayTimeToStringConverter}}"
+                                                   Style="{DynamicResource BaseTextBlockStyle}"
+                                                   HorizontalAlignment="Right"
+                                                   Padding="8,6" />
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+
+                            <GridViewColumn Width="100"
+                                            controlsShared:ListViewColumnOptions.SortMemberPath="AppliedPlayCount">
+                                <GridViewColumnHeader Content="{DynamicResource LOCGaMismatchSnapshotsColAppliedPlayCount}" />
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding AppliedPlayCount}"
+                                                   Style="{DynamicResource BaseTextBlockStyle}"
+                                                   HorizontalAlignment="Right"
+                                                   Padding="8,6" />
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                        </GridView>
+                    </ListView.View>
+                </controlsShared:ListViewExtend>
+
+                <Border Visibility="{Binding EmptyStateVisibility}"
+                        Background="{DynamicResource WindowBackgourndBrush}">
+                    <TextBlock Text="{DynamicResource LOCGaMismatchSnapshotsEmpty}"
+                               Style="{DynamicResource BaseTextBlockStyle}"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource TextBrushDarker}" />
+                </Border>
+            </Grid>
+        </DockPanel>
+    </Border>
+</UserControl>
