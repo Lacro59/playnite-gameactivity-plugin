@@ -324,7 +324,6 @@ Playnite のクラッシュ後に作成された可能性があります。
 
     <!-- Group header labels for the two filter bar rows -->
     <sys:String x:Key="LOCGameActivityGroupUsage">使用率</sys:String>
-    <sys:String x:Key="LOCGameActivitySaveChartSeries">系列の選択を保存</sys:String>
     <sys:String x:Key="LOCGameActivityGroupTempPower">温度 / 消費電力</sys:String>
     <sys:String x:Key="LOCGameActivityGroupLogSensors">温度 / 消費電力 / FPS Low</sys:String>
 
