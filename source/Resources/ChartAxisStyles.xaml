@@ -1,0 +1,17 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:lvc="clr-namespace:LiveCharts.Wpf;assembly=LiveCharts.Wpf">
+
+    <!--
+        Keyed axis style for GameActivity charts (never implicit TargetType).
+        Foreground follows TextBrush; fullscreen themes may override via
+        GameActivityChartForegroundBrush (applied in ChartThemeBrushes).
+        Axes that show store/source glyphs may set FontFamily=CommonFont locally.
+    -->
+    <Style x:Key="GameActivityChartAxisStyle" TargetType="{x:Type lvc:Axis}">
+        <Setter Property="FontFamily" Value="{DynamicResource FontFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource FontSize}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+    </Style>
+
+</ResourceDictionary>

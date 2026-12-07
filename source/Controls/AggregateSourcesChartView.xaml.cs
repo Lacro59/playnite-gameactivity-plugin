@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using CommonPluginsControls.Controls;
 using CommonPluginsControls.LiveChartsCommon;
 using CommonPluginsShared;
+using GameActivity.Services;
 using LiveCharts.Wpf;
 
 namespace GameActivity.Controls
@@ -92,6 +93,23 @@ namespace GameActivity.Controls
         public AggregateSourcesChartView()
         {
             InitializeComponent();
+            Loaded += OnChartThemeLoaded;
+            Unloaded += OnChartThemeUnloaded;
+        }
+
+        private void OnChartThemeLoaded(object sender, RoutedEventArgs e)
+        {
+            ChartThemeBrushes.ApplyChartBrushOverrides(
+                this,
+                PART_ChartTotal,
+                PART_ChartByDay,
+                PART_ChartByWeek);
+        }
+
+        private void OnChartThemeUnloaded(object sender, RoutedEventArgs e)
+        {
+            Loaded -= OnChartThemeLoaded;
+            Unloaded -= OnChartThemeUnloaded;
         }
 
         /// <summary>

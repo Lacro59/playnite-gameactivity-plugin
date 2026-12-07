@@ -1,13 +1,12 @@
-﻿using CommonPlayniteShared.Converters;
+using CommonPlayniteShared.Converters;
 using CommonPluginsShared;
 using CommonPluginsShared.Converters;
 using GameActivity.Models;
+using GameActivity.Services;
 using Playnite.SDK;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.Security.Cryptography;
-using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -148,7 +147,7 @@ namespace GameActivity.Controls
             {
                 case nameof(DataName):
                     // Regenerate the deterministic colour whenever the game name changes.
-                    obj.ColorItem = BuildColorFromName((string)e.NewValue);
+                    obj.ColorItem = ChartCategoricalColors.GetStableBrush((string)e.NewValue);
                     break;
 
                 case nameof(ColumnCount):
@@ -183,42 +182,9 @@ namespace GameActivity.Controls
             PART_Gantt.Children.Clear();
 
             // Initial colour — will be updated when DataName is set.
-            ColorItem = BuildColorFromName(string.Empty);
+            ColorItem = ChartCategoricalColors.GetStableBrush(string.Empty);
 
             DefineColumn();
-        }
-
-        // -----------------------------------------------------------------
-        // Colour generation
-        // -----------------------------------------------------------------
-
-        /// <summary>
-        /// Derives a deterministic <see cref="SolidColorBrush"/> from a game name by hashing
-        /// it with MD5 and mapping the first three bytes to R/G/B channels.
-        /// The same name always produces the same colour; different names produce
-        /// visually distinct colours spread across the hue wheel.
-        /// </summary>
-        /// <param name="name">Game name (may be null or empty).</param>
-        /// <returns>A fully opaque brush whose colour is stable for the given name.</returns>
-        private static SolidColorBrush BuildColorFromName(string name)
-        {
-            if (string.IsNullOrEmpty(name))
-            {
-                // Fallback: theme accent colour via a neutral mid-grey.
-                return new SolidColorBrush(Color.FromRgb(120, 140, 200));
-            }
-
-            // MD5 is used purely for colour distribution — not for security.
-            using (MD5 md5 = MD5.Create())
-            {
-                byte[] hash = md5.ComputeHash(Encoding.UTF8.GetBytes(name));
-                // Clamp minimum brightness so cells remain visible on dark backgrounds.
-                // Explicit int cast resolves the Math.Max(int, int) overload unambiguously (CS0121).
-                byte r = (byte)Math.Max(80, (int)hash[0]);
-                byte g = (byte)Math.Max(80, (int)hash[1]);
-                byte b = (byte)Math.Max(80, (int)hash[2]);
-                return new SolidColorBrush(Color.FromRgb(r, g, b));
-            }
         }
 
         // -----------------------------------------------------------------

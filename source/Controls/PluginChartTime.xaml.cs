@@ -247,6 +247,7 @@ namespace GameActivity.Controls
             InitializeComponent();
             DataContext = ControlDataContext;
             Loaded += OnLoaded;
+            Loaded += OnChartThemeLoaded;
             Unloaded += OnUnloaded;
 
             if (PART_NavBar != null)
@@ -265,11 +266,21 @@ namespace GameActivity.Controls
         // ────────────────────────────────────────────────────────────────────
 
         /// <summary>
+        /// Applies optional <c>GameActivityChart*</c> brush overrides from a fullscreen theme host.
+        /// </summary>
+        private void OnChartThemeLoaded(object sender, RoutedEventArgs e)
+        {
+            ChartThemeBrushes.ApplyChartBrushOverrides(this, PART_ChartTimeActivity);
+        }
+
+        /// <summary>
         /// Called when the control is unloaded from the visual tree.
         /// Detaches dependency property value changed listeners to prevent memory leaks.
         /// </summary>
         private void OnUnloaded(object sender, RoutedEventArgs e)
         {
+            Loaded -= OnChartThemeLoaded;
+
             if (PART_NavBar != null)
             {
                 DependencyPropertyDescriptor

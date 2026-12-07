@@ -1,4 +1,4 @@
-﻿<controls:PluginUserControlExtend
+<controls:PluginUserControlExtend
         xmlns:controls="clr-namespace:CommonPluginsShared.Controls"
         x:Class="GameActivity.Controls.PluginChartTime"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -6,7 +6,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:local="clr-namespace:GameActivity.Controls"
-        xmlns:lvc="clr-namespace:LiveCharts.Wpf;assembly=LiveCharts.Wpf" 
+        xmlns:lvc="clr-namespace:LiveCharts.Wpf;assembly=LiveCharts.Wpf"
         xmlns:controls1="clr-namespace:CommonPluginsControls.Controls"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=local:PluginChartTimeDataContext}"
@@ -15,7 +15,12 @@
         MaxHeight="{Binding RelativeSource={RelativeSource AncestorType=ContentControl}, Path=MaxHeight}">
 
     <controls:PluginUserControlExtend.Resources>
-        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/GameActivity;component/Resources/ChartAxisStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+        </ResourceDictionary>
     </controls:PluginUserControlExtend.Resources>
 
     <!--
@@ -63,25 +68,24 @@
 
                 <lvc:CartesianChart.AxisX>
                     <lvc:Axis Name="PART_ChartTimeActivityLabelsX"
+                              Style="{StaticResource GameActivityChartAxisStyle}"
                               ShowLabels="{Binding ChartTimeAxis}"
                               MinValue="0"
-                              LabelsRotation="{Binding LabelsRotationValue}"
-                              FontSize="{DynamicResource FontSize}"
-                              FontFamily="{DynamicResource FontFamily}">
+                              LabelsRotation="{Binding LabelsRotationValue}">
                         <lvc:Axis.Separator>
-                            <lvc:Separator Step="1" IsEnabled="False" />
+                            <lvc:Separator Step="1" IsEnabled="False"
+                                           Stroke="{DynamicResource TextBrushDarker}" />
                         </lvc:Axis.Separator>
                     </lvc:Axis>
                 </lvc:CartesianChart.AxisX>
 
                 <lvc:CartesianChart.AxisY>
                     <lvc:Axis Name="PART_ChartTimeActivityLabelsY"
+                              Style="{StaticResource GameActivityChartAxisStyle}"
                               ShowLabels="{Binding ChartTimeOrdinates}"
-                              MinValue="0"
-                              FontSize="{DynamicResource FontSize}"
-                              FontFamily="{DynamicResource FontFamily}">
+                              MinValue="0">
                         <lvc:Axis.Separator>
-                            <lvc:Separator />
+                            <lvc:Separator Stroke="{DynamicResource TextBrushDarker}" />
                         </lvc:Axis.Separator>
                     </lvc:Axis>
                 </lvc:CartesianChart.AxisY>

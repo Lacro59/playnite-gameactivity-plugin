@@ -4,6 +4,7 @@ using CommonPluginsControls.Controls;
 using CommonPluginsControls.LiveChartsCommon;
 using CommonPluginsShared;
 using GameActivity.Models;
+using GameActivity.Services;
 using LiveCharts.Wpf;
 using Playnite.SDK;
 
@@ -56,6 +57,19 @@ namespace GameActivity.Controls
         public AggregateMonoChartView()
         {
             InitializeComponent();
+            Loaded += OnChartThemeLoaded;
+            Unloaded += OnChartThemeUnloaded;
+        }
+
+        private void OnChartThemeLoaded(object sender, RoutedEventArgs e)
+        {
+            ChartThemeBrushes.ApplyChartBrushOverrides(this, PART_Chart);
+        }
+
+        private void OnChartThemeUnloaded(object sender, RoutedEventArgs e)
+        {
+            Loaded -= OnChartThemeLoaded;
+            Unloaded -= OnChartThemeUnloaded;
         }
 
         /// <summary>

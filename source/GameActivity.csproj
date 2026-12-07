@@ -271,6 +271,8 @@
     <Compile Include="Services\AlarmToast\AlarmToastPlacer.cs" />
     <Compile Include="Services\AlarmToast\AlarmToastService.cs" />
     <Compile Include="Services\AggregatePieChartHelper.cs" />
+    <Compile Include="Services\ChartThemeBrushes.cs" />
+    <Compile Include="Services\ChartCategoricalColors.cs" />
     <Compile Include="Views\AlarmToastView.xaml.cs">
       <DependentUpon>AlarmToastView.xaml</DependentUpon>
     </Compile>
@@ -501,6 +503,10 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Controls\PluginChartTime.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Resources\ChartAxisStyles.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

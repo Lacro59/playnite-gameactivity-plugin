@@ -23,38 +23,6 @@ namespace GameActivity.Services
         private static readonly PieMapper<CustomerForTime> PieMapper = Mappers.Pie<CustomerForTime>()
             .Value(value => value.Values);
 
-        /// <summary>Distinct fills when store colors / default brush are missing (tooltip swatch needs Series.Fill).</summary>
-        private static readonly Brush[] DefaultPiePalette = CreateDefaultPiePalette();
-
-        private static Brush[] CreateDefaultPiePalette()
-        {
-            Color[] colors =
-            {
-                Color.FromRgb(0x4E, 0x79, 0xA7),
-                Color.FromRgb(0xF2, 0x8E, 0x2B),
-                Color.FromRgb(0xE1, 0x57, 0x59),
-                Color.FromRgb(0x76, 0xB7, 0xB2),
-                Color.FromRgb(0x59, 0xA1, 0x4F),
-                Color.FromRgb(0xED, 0xC9, 0x48),
-                Color.FromRgb(0xB0, 0x7A, 0xA1),
-                Color.FromRgb(0xFF, 0x9D, 0xA7),
-                Color.FromRgb(0x9C, 0x75, 0x5F),
-                Color.FromRgb(0xBA, 0xB0, 0xAC),
-                Color.FromRgb(0x86, 0xBC, 0xB6),
-                Color.FromRgb(0xD3, 0x72, 0x95)
-            };
-
-            Brush[] brushes = new Brush[colors.Length];
-            for (int i = 0; i < colors.Length; i++)
-            {
-                SolidColorBrush brush = new SolidColorBrush(colors[i]);
-                brush.Freeze();
-                brushes[i] = brush;
-            }
-
-            return brushes;
-        }
-
         /// <summary>
         /// Keeps the top <paramref name="topN"/> entries by playtime and folds the rest into an Others bucket.
         /// </summary>
@@ -140,11 +108,12 @@ namespace GameActivity.Services
 
         /// <summary>
         /// Builds a name → brush map so pie slices and matching bars share colors.
-        /// Primary items (usually pie) are colored first; extras (bar-only) get the next palette slots.
+        /// Named entities (games, genres, tags) use <see cref="ChartCategoricalColors.GetStableBrush"/>;
+        /// Sources prefer <paramref name="storeColors"/> then <paramref name="defaultFill"/>.
         /// </summary>
-        /// <param name="primaryItems">Items that define the shared palette order (pie).</param>
+        /// <param name="primaryItems">Items that define the shared colour set (pie).</param>
         /// <param name="extraItems">Additional bar items not already in <paramref name="primaryItems"/>.</param>
-        /// <param name="defaultFill">Optional fallback before palette.</param>
+        /// <param name="defaultFill">Optional fallback for Sources before the categorical palette.</param>
         /// <param name="storeColors">Optional store color list (Sources).</param>
         /// <param name="useStoreColors">When true, resolve Fill from <paramref name="storeColors"/> by name.</param>
         public static Dictionary<string, Brush> BuildNameBrushMap(
@@ -155,16 +124,14 @@ namespace GameActivity.Services
             bool useStoreColors)
         {
             Dictionary<string, Brush> map = new Dictionary<string, Brush>(StringComparer.Ordinal);
-            int paletteIndex = 0;
-            AppendBrushMap(map, primaryItems, ref paletteIndex, defaultFill, storeColors, useStoreColors);
-            AppendBrushMap(map, extraItems, ref paletteIndex, defaultFill, storeColors, useStoreColors);
+            AppendBrushMap(map, primaryItems, defaultFill, storeColors, useStoreColors);
+            AppendBrushMap(map, extraItems, defaultFill, storeColors, useStoreColors);
             return map;
         }
 
         private static void AppendBrushMap(
             Dictionary<string, Brush> map,
             IList<CustomerForTime> items,
-            ref int paletteIndex,
             Brush defaultFill,
             IList<StoreColor> storeColors,
             bool useStoreColors)
@@ -182,14 +149,12 @@ namespace GameActivity.Services
                     continue;
                 }
 
-                Brush fill = ResolveSliceFill(item.Name, ref paletteIndex, defaultFill, storeColors, useStoreColors);
-                map[item.Name] = fill;
+                map[item.Name] = ResolveSliceFill(item.Name, defaultFill, storeColors, useStoreColors);
             }
         }
 
         private static Brush ResolveSliceFill(
             string name,
-            ref int paletteIndex,
             Brush defaultFill,
             IList<StoreColor> storeColors,
             bool useStoreColors)
@@ -198,17 +163,15 @@ namespace GameActivity.Services
             if (useStoreColors)
             {
                 fill = ResolveStoreFill(name, storeColors);
+                if (fill == null)
+                {
+                    fill = defaultFill;
+                }
             }
 
             if (fill == null)
             {
-                fill = defaultFill;
-            }
-
-            if (fill == null)
-            {
-                fill = DefaultPiePalette[paletteIndex % DefaultPiePalette.Length];
-                paletteIndex++;
+                fill = ChartCategoricalColors.GetStableBrush(name);
             }
 
             return fill;

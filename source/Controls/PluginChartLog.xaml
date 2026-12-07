@@ -16,34 +16,40 @@
         MaxHeight="{Binding RelativeSource={RelativeSource AncestorType=ContentControl}, Path=MaxHeight}">
 
     <controls:PluginUserControlExtend.Resources>
-        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/GameActivity;component/Resources/ChartAxisStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
 
-        <!--
-            Storyboard targets are resolved at Begin(target) call time from code-behind.
-            TargetName is intentionally absent — Style.Triggers does not support it;
-            only ControlTemplate.Triggers does.
-        -->
-        <Storyboard x:Key="FilterBarShowAnimation">
-            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
-                             From="0" To="1" Duration="0:0:0.18">
-                <DoubleAnimation.EasingFunction>
-                    <CubicEase EasingMode="EaseOut" />
-                </DoubleAnimation.EasingFunction>
-            </DoubleAnimation>
-            <DoubleAnimation Storyboard.TargetProperty="Opacity"
-                             From="0" To="1" Duration="0:0:0.18" />
-        </Storyboard>
+            <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
 
-        <Storyboard x:Key="FilterBarHideAnimation">
-            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
-                             From="1" To="0" Duration="0:0:0.15">
-                <DoubleAnimation.EasingFunction>
-                    <CubicEase EasingMode="EaseIn" />
-                </DoubleAnimation.EasingFunction>
-            </DoubleAnimation>
-            <DoubleAnimation Storyboard.TargetProperty="Opacity"
-                             From="1" To="0" Duration="0:0:0.15" />
-        </Storyboard>
+            <!--
+                Storyboard targets are resolved at Begin(target) call time from code-behind.
+                TargetName is intentionally absent — Style.Triggers does not support it;
+                only ControlTemplate.Triggers does.
+            -->
+            <Storyboard x:Key="FilterBarShowAnimation">
+                <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                 From="0" To="1" Duration="0:0:0.18">
+                    <DoubleAnimation.EasingFunction>
+                        <CubicEase EasingMode="EaseOut" />
+                    </DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+                <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                                 From="0" To="1" Duration="0:0:0.18" />
+            </Storyboard>
+
+            <Storyboard x:Key="FilterBarHideAnimation">
+                <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                 From="1" To="0" Duration="0:0:0.15">
+                    <DoubleAnimation.EasingFunction>
+                        <CubicEase EasingMode="EaseIn" />
+                    </DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+                <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                                 From="1" To="0" Duration="0:0:0.15" />
+            </Storyboard>
+        </ResourceDictionary>
     </controls:PluginUserControlExtend.Resources>
 
     <!--
@@ -257,13 +263,13 @@
 
                     <lvc:CartesianChart.AxisX>
                         <lvc:Axis Name="PART_ChartLogActivityLabelsX"
+                                  Style="{StaticResource GameActivityChartAxisStyle}"
                                   ShowLabels="{Binding ChartLogAxis}"
                                   MinValue="0"
-                                  LabelsRotation="{Binding LabelsRotationValue}"
-                                  FontSize="{DynamicResource FontSizeSmall}"
-                                  FontFamily="{DynamicResource FontFamily}">
+                                  LabelsRotation="{Binding LabelsRotationValue}">
                             <lvc:Axis.Separator>
-                                <lvc:Separator Step="1" IsEnabled="False" />
+                                <lvc:Separator Step="1" IsEnabled="False"
+                                               Stroke="{DynamicResource TextBrushDarker}" />
                             </lvc:Axis.Separator>
                         </lvc:Axis>
                     </lvc:CartesianChart.AxisX>
@@ -271,23 +277,22 @@
                     <lvc:CartesianChart.AxisY>
                         <!-- Y0 (left): CPU / GPU / RAM usage in % -->
                         <lvc:Axis Name="PART_ChartLogActivityLabelsY"
+                                  Style="{StaticResource GameActivityChartAxisStyle}"
                                   ShowLabels="{Binding ChartLogOrdinates}"
-                                  MinValue="0"
-                                  FontSize="{DynamicResource FontSizeSmall}"
-                                  FontFamily="{DynamicResource FontFamily}">
+                                  MinValue="0">
                             <lvc:Axis.Separator>
-                                <lvc:Separator />
+                                <lvc:Separator Stroke="{DynamicResource TextBrushDarker}" />
                             </lvc:Axis.Separator>
                         </lvc:Axis>
                         <!-- Y1 (right): FPS + Temp °C + Power W — non-% values share this axis -->
                         <lvc:Axis Name="PART_ChartLogActivityLabelsY_FPS"
+                                  Style="{StaticResource GameActivityChartAxisStyle}"
                                   ShowLabels="{Binding ChartLogOrdinates}"
                                   MinValue="0"
-                                  FontSize="{DynamicResource FontSizeSmall}"
-                                  FontFamily="{DynamicResource FontFamily}"
                                   Position="RightTop">
                             <lvc:Axis.Separator>
-                                <lvc:Separator IsEnabled="False" />
+                                <lvc:Separator IsEnabled="False"
+                                               Stroke="{DynamicResource TextBrushDarker}" />
                             </lvc:Axis.Separator>
                         </lvc:Axis>
                     </lvc:CartesianChart.AxisY>

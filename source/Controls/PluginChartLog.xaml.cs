@@ -372,6 +372,7 @@ namespace GameActivity.Controls
             ControlDataContext.SetControl(this);
             DataContext = ControlDataContext;
             Loaded += OnLoaded;
+            Loaded += OnChartThemeLoaded;
             Unloaded += OnUnloaded;
 
             ControlDataContext.PropertyChanged += OnDataContextPropertyChanged;
@@ -389,6 +390,14 @@ namespace GameActivity.Controls
         }
 
         /// <summary>
+        /// Applies optional <c>GameActivityChart*</c> brush overrides from a fullscreen theme host.
+        /// </summary>
+        private void OnChartThemeLoaded(object sender, RoutedEventArgs e)
+        {
+            ChartThemeBrushes.ApplyChartBrushOverrides(this, PART_ChartLogActivity);
+        }
+
+        /// <summary>
         /// Called when the control is unloaded from the visual tree.
         /// Detaches dependency property value changed listeners to prevent memory leaks.
         /// </summary>
@@ -396,6 +405,8 @@ namespace GameActivity.Controls
         /// <param name="e">The event data.</param>
         private void OnUnloaded(object sender, RoutedEventArgs e)
         {
+            Loaded -= OnChartThemeLoaded;
+
             if (PART_NavBar != null)
             {
                 // Unsubscribe to prevent the descriptor from keeping a reference to this
@@ -1048,43 +1059,53 @@ namespace GameActivity.Controls
                                 logTimer.Step("UI bind start");
 #endif
                                 ControlDataContext.HasNoData = false;
-                                Brush cpuBrush = TryGetThemeBrush(
+                                Brush cpuBrush = ChartThemeBrushes.TryGet(
+                                    this,
                                     "GameActivityCpuBrush",
                                     "#FF2979FF"
                                 );
-                                Brush gpuBrush = TryGetThemeBrush(
+                                Brush gpuBrush = ChartThemeBrushes.TryGet(
+                                    this,
                                     "GameActivityGpuBrush",
                                     "#FFFF5252"
                                 );
-                                Brush ramBrush = TryGetThemeBrush(
+                                Brush ramBrush = ChartThemeBrushes.TryGet(
+                                    this,
                                     "GameActivityRamBrush",
                                     "#FFFFD740"
                                 );
-                                Brush fpsBrush = TryGetThemeBrush(
+                                Brush fpsBrush = ChartThemeBrushes.TryGet(
+                                    this,
                                     "GameActivityFpsBrush",
                                     "#FF69F0AE"
                                 );
-                                Brush cpuTBrush = TryGetThemeBrush(
+                                Brush cpuTBrush = ChartThemeBrushes.TryGet(
+                                    this,
                                     "GameActivityCpuTBrush",
                                     "#FF82B1FF"
                                 );
-                                Brush gpuTBrush = TryGetThemeBrush(
+                                Brush gpuTBrush = ChartThemeBrushes.TryGet(
+                                    this,
                                     "GameActivityGpuTBrush",
                                     "#FFFF8A80"
                                 );
-                                Brush cpuPBrush = TryGetThemeBrush(
+                                Brush cpuPBrush = ChartThemeBrushes.TryGet(
+                                    this,
                                     "GameActivityCpuPBrush",
                                     "#FFBBDEFB"
                                 );
-                                Brush gpuPBrush = TryGetThemeBrush(
+                                Brush gpuPBrush = ChartThemeBrushes.TryGet(
+                                    this,
                                     "GameActivityGpuPBrush",
                                     "#FFFFCDD2"
                                 );
-                                Brush fps1LowBrush = TryGetThemeBrush(
+                                Brush fps1LowBrush = ChartThemeBrushes.TryGet(
+                                    this,
                                     "GameActivityFps1PercentLowBrush",
                                     "#FF00BFA5"
                                 );
-                                Brush fps01LowBrush = TryGetThemeBrush(
+                                Brush fps01LowBrush = ChartThemeBrushes.TryGet(
+                                    this,
                                     "GameActivityFps0Point1PercentLowBrush",
                                     "#FF00E676"
                                 );
@@ -1464,23 +1485,6 @@ namespace GameActivity.Controls
         // ──────────────────────────────────────────────────────────────────────
         // Helpers
         // ──────────────────────────────────────────────────────────────────────
-
-        /// <summary>
-        /// Returns the theme brush identified by <paramref name="resourceKey"/>,
-        /// or a fallback solid colour brush when the resource is absent or of the wrong type.
-        /// </summary>
-        /// <param name="resourceKey">The key of the resource to lookup.</param>
-        /// <param name="fallbackHex">The fallback colour hex string if the resource is missing.</param>
-        /// <returns>A brush matching the specified resource or the fallback color.</returns>
-        private static Brush TryGetThemeBrush(string resourceKey, string fallbackHex)
-        {
-            object resource = ResourceProvider.GetResource(resourceKey);
-            if (resource is Brush brush)
-            {
-                return brush;
-            }
-            return new BrushConverter().ConvertFromString(fallbackHex) as SolidColorBrush;
-        }
 
         /// <summary>
         /// Removes LiveCharts point geometries so only the stroke remains (denser charts).

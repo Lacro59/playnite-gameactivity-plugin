@@ -11,7 +11,12 @@
              Background="{DynamicResource WindowBackgourndBrush}">
 
     <UserControl.Resources>
-        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/GameActivity;component/Resources/ChartAxisStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+        </ResourceDictionary>
     </UserControl.Resources>
 
     <!--
@@ -130,28 +135,28 @@
                                                 Series="{Binding Series}"
                                                 LegendLocation="None"
                                                 DisableAnimations="True"
-                                                AnimationsSpeed="0:0:0.1">
+                                                AnimationsSpeed="0:0:0.1"
+                                                Loaded="OnMetricChartLoaded">
                                 <lvc:CartesianChart.AxisX>
                                     <lvc:Axis Title=""
+                                              Style="{StaticResource GameActivityChartAxisStyle}"
                                               Labels="{Binding Labels}"
                                               LabelsRotation="0"
-                                              ShowLabels="False"
-                                              FontSize="10"
-                                              FontFamily="{DynamicResource FontFamily}">
+                                              ShowLabels="False">
                                         <lvc:Axis.Separator>
-                                            <lvc:Separator Step="1" IsEnabled="False" />
+                                            <lvc:Separator Step="1" IsEnabled="False"
+                                                           Stroke="{DynamicResource TextBrushDarker}" />
                                         </lvc:Axis.Separator>
                                     </lvc:Axis>
                                 </lvc:CartesianChart.AxisX>
                                 <lvc:CartesianChart.AxisY>
                                     <lvc:Axis Title=""
+                                              Style="{StaticResource GameActivityChartAxisStyle}"
                                               MinValue="{Binding AxisYMin}"
                                               MaxValue="{Binding AxisYMax}"
-                                              ShowLabels="True"
-                                              FontSize="10"
-                                              FontFamily="{DynamicResource FontFamily}">
+                                              ShowLabels="True">
                                         <lvc:Axis.Separator>
-                                            <lvc:Separator />
+                                            <lvc:Separator Stroke="{DynamicResource TextBrushDarker}" />
                                         </lvc:Axis.Separator>
                                     </lvc:Axis>
                                 </lvc:CartesianChart.AxisY>
