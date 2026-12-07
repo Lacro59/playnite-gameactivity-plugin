@@ -274,10 +274,11 @@
     <Compile Include="Services\ChartThemeBrushes.cs" />
     <Compile Include="Services\ChartCategoricalColors.cs" />
     <Compile Include="Services\ChartSessionSeriesBuilder.cs" />
+    <Compile Include="Services\GameActivityStats.cs" />
+    <Compile Include="Services\SourceIconResolver.cs" />
     <Compile Include="Views\AlarmToastView.xaml.cs">
       <DependentUpon>AlarmToastView.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Services\GameActivityStats.cs" />
     <Compile Include="Services\GameActivityTopPanelItem.cs" />
     <Compile Include="Services\GameActivityViewSidebar.cs" />
     <Compile Include="Services\HardwareMonitoring\Core\MonitoringConfiguration.cs" />

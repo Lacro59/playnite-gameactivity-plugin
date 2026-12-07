@@ -677,6 +677,8 @@ namespace GameActivity.ViewModels
                             ? _gameActivities.GetSessionHardwareMetrics(dateSessionUtc)
                             : new SessionHardwareMetrics();
 
+                        SourceIconResolution sourceIcon = SourceIconResolver.Resolve(sourceName);
+
                         items.Add(new ListActivities
                         {
                             GameLastActivity = dateSession,
@@ -700,8 +702,8 @@ namespace GameActivity.ViewModels
 
                             GameSourceName = sourceName,
                             TypeStoreIcon = iconMode,
-                            SourceIcon = PlayniteTools.GetPlatformIcon(sourceName),
-                            SourceIconText = TransformIcon.Get(sourceName),
+                            SourceIcon = sourceIcon.IconPath,
+                            SourceIconText = sourceIcon.IconText,
 
                             EnableWarm = PluginDatabase.PluginSettings.HasActiveChartThresholdIndicators,
                             MaxCPUT = PluginDatabase.PluginSettings.MaxCpuTemp.ToString(),

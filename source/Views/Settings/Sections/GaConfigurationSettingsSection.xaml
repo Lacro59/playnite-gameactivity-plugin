@@ -5,91 +5,172 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:GameActivity="clr-namespace:GameActivity"
              xmlns:controls="clr-namespace:CommonPluginsControls.Controls"
-             xmlns:convertersshared="clr-namespace:CommonPluginsShared.Converters"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance GameActivity:GameActivitySettingsViewModel}">
-    <UserControl.Resources>
-        <convertersshared:IndexConverter x:Key="IndexConverter" />
-    </UserControl.Resources>
 
-                <ScrollViewer Padding="0,8,0,0">
-                    <Grid Margin="0,10,0,0">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="auto" />
-                            <RowDefinition Height="10" />
-                            <RowDefinition Height="*" />
-                        </Grid.RowDefinitions>
+    <!-- No outer ScrollViewer: it gave the list infinite height and clipped against the window.
+         The ListBox scrolls inside the * row. -->
+    <Grid Margin="0,10,0,0">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="10" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
 
-                        <Grid Name="PART_SelectorColor" Visibility="Collapsed" 
-                              Grid.RowSpan="4" Grid.ColumnSpan="4" HorizontalAlignment="Center">
-                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                                <controls:ControlPickerGradient x:Name="PART_SelectorColorPicker" />
-                            </StackPanel>
+        <Grid Name="PART_SelectorColor" Visibility="Collapsed"
+              Grid.RowSpan="3" Panel.ZIndex="1" HorizontalAlignment="Center">
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                <controls:ControlPickerGradient x:Name="PART_SelectorColorPicker" />
+            </StackPanel>
 
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="90" />
-                                    <ColumnDefinition Width="10" />
-                                    <ColumnDefinition Width="90" />
-                                </Grid.ColumnDefinitions>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="*" />
-                                    <RowDefinition Height="auto" />
-                                </Grid.RowDefinitions>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="90" />
+                    <ColumnDefinition Width="10" />
+                    <ColumnDefinition Width="90" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
 
-                                <Button Name="PART_TM_ColorOK" Grid.Column="1" Grid.Row="1" Content="{DynamicResource LOCOKLabel}" 
-                                        Click="PART_ColorOK_Click" />
-                                <Button Name="PART_TM_ColorCancel" Grid.Column="3" Grid.Row="1" Content="{DynamicResource LOCCancelLabel}" 
-                                        Click="PART_ColorCancel_Click" />
-                            </Grid>
-                        </Grid>
+                <Button Name="PART_TM_ColorOK" Grid.Column="1" Grid.Row="1" Content="{DynamicResource LOCOKLabel}"
+                        Click="PART_ColorOK_Click" />
+                <Button Name="PART_TM_ColorCancel" Grid.Column="3" Grid.Row="1" Content="{DynamicResource LOCCancelLabel}"
+                        Click="PART_ColorCancel_Click" />
+            </Grid>
+        </Grid>
 
+        <!-- Color general -->
+        <Grid Name="PART_ChartColor" Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="10" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="10" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
 
+            <TextBlock Grid.Column="0" Text="Chart color" VerticalAlignment="Center"
+                       Style="{DynamicResource BaseTextBlockStyle}" />
+            <StackPanel Grid.Column="1" Height="28" Width="100" Background="{Binding Settings.ChartColors}" VerticalAlignment="Center" Name="PART_Color" />
+            <Button Grid.Column="3" Click="BtPickColor_Click" Content="&#x270f;" Width="41" VerticalAlignment="Center" />
+            <Button Grid.Column="5" Click="Button_Click" Content="&#x1f5d9;" Width="41" VerticalAlignment="Center" />
+        </Grid>
 
-                        <!-- Color general -->
-                        <Grid Name="PART_ChartColor">
+        <!-- Color configuration stores -->
+        <Grid Grid.Row="2" Name="PART_ColorListContener"
+              IsEnabled="{Binding ElementName=PART_CumulPlaytimeStore, Path=IsChecked, Converter={StaticResource InvertedBoolenConverter}}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="8" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="10" />
+                    <ColumnDefinition Width="180" />
+                </Grid.ColumnDefinitions>
+
+                <TextBox Name="PART_StoreColorSearch"
+                         Grid.Column="0"
+                         VerticalAlignment="Center"
+                         ToolTip="{DynamicResource LOCSearchLabel}"
+                         TextChanged="PART_StoreColorSearch_TextChanged" />
+
+                <ComboBox Name="PART_StoreColorKindFilter"
+                          Grid.Column="2"
+                          VerticalAlignment="Center"
+                          SelectedIndex="0"
+                          SelectionChanged="PART_StoreColorKindFilter_SelectionChanged">
+                    <ComboBoxItem Content="{DynamicResource LOCAll}" Tag="All" />
+                    <ComboBoxItem Content="{DynamicResource LOCSourceLabel}" Tag="Source" />
+                    <ComboBoxItem Content="{DynamicResource LOCPlatformTitle}" Tag="Platform" />
+                </ComboBox>
+            </Grid>
+
+            <ListBox Grid.Row="2"
+                     ItemsSource="{Binding Settings.StoreColors}"
+                     Name="PART_Listbox"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     ScrollViewer.VerticalScrollBarVisibility="Auto"
+                     HorizontalContentAlignment="Stretch">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Margin="0,2">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="auto" />
-                                <ColumnDefinition Width="10" />
-                                <ColumnDefinition Width="auto" />
-                                <ColumnDefinition Width="10" />
-                                <ColumnDefinition Width="auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="4" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="4" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="16" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="4" />
+                                <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
 
-                            <TextBlock Grid.Column="0" Text="Chart color" VerticalAlignment="Center" />
-                            <StackPanel Grid.Column="1" Height="28" Width="100" Background="{Binding Settings.ChartColors}" VerticalAlignment="Center" Name="PART_Color" />
-                            <Button Grid.Column="3" Click="BtPickColor_Click" Content="&#x270f;" Width="41" VerticalAlignment="Center" />
-                            <Button Grid.Column="5" Click="Button_Click" Content="&#x1f5d9;" Width="41" VerticalAlignment="Center" />
-                        </Grid>
+                            <TextBlock Grid.Column="0" Text="{Binding Name}" VerticalAlignment="Center"
+                                       Style="{DynamicResource BaseTextBlockStyle}" />
+                            <TextBlock Grid.Column="1" VerticalAlignment="Center"
+                                       Opacity="0.7" FontSize="{DynamicResource FontSizeSmall}">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource BaseTextBlockStyle}">
+                                        <Setter Property="Text" Value="" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Kind}" Value="Source">
+                                                <Setter Property="Text" Value="{DynamicResource LOCSourceLabel}" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Kind}" Value="Platform">
+                                                <Setter Property="Text" Value="{DynamicResource LOCPlatformTitle}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
 
-                        <!-- Color configuration stores -->
-                        <Grid Grid.Row="2" Name="PART_ColorListContener"
-                              IsEnabled="{Binding ElementName=PART_CumulPlaytimeStore, Path=IsChecked, Converter={StaticResource InvertedBoolenConverter}}">
-                            <ListBox ItemsSource="{Binding Settings.StoreColors}" 
-                                     Height="{Binding ElementName=PART_ColorListContener, Path=ActualHeight}" 
-                                     Name="PART_Listbox">
-                                <ListBox.ItemTemplate>
-                                    <DataTemplate>
-                                        <Grid Margin="0,2">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="auto" />
-                                                <ColumnDefinition Width="10" />
-                                                <ColumnDefinition Width="auto" />
-                                            </Grid.ColumnDefinitions>
+                            <!-- Icon group: preview + browse + reset -->
+                            <Border Grid.Column="3"
+                                    Width="28" Height="28"
+                                    ClipToBounds="True"
+                                    Tag="{Binding Name}"
+                                    VerticalAlignment="Center"
+                                    HorizontalAlignment="Center"
+                                    Loaded="StoreIconPreview_Loaded" />
+                            <Button Grid.Column="5"
+                                    Style="{DynamicResource IconButton}"
+                                    Content="&#xec5b;"
+                                    Tag="{Binding Name}"
+                                    ToolTip="{DynamicResource LOCGameActivityStoreColorPickIcon}"
+                                    Click="BtPickStoreIcon_Click" />
+                            <Button Grid.Column="7"
+                                    Style="{DynamicResource IconButton}"
+                                    Content="&#xec53;"
+                                    Foreground="OrangeRed"
+                                    Tag="{Binding Name}"
+                                    ToolTip="{DynamicResource LOCGameActivityStoreColorResetIcon}"
+                                    Click="BtResetStoreIcon_Click" />
 
-                                            <TextBlock Grid.Column="0" Text="{Binding Name}" VerticalAlignment="Center" />
-                                            <StackPanel Grid.Column="1" Height="28" Width="100" Background="{Binding Fill}" 
-                                                        Tag="{Binding RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type ListBoxItem}}, Mode=OneWay, Converter={StaticResource IndexConverter}}"
-                                                        VerticalAlignment="Center" />
-                                            <Button Grid.Column="3" Click="BtPickChartColor_Click" Content="&#x270f;" Width="41" VerticalAlignment="Center" />
-                                        </Grid>
-                                    </DataTemplate>
-                                </ListBox.ItemTemplate>
-                            </ListBox>
+                            <!-- Color group: swatch + edit -->
+                            <StackPanel Grid.Column="9" Height="28" Width="100" Background="{Binding Fill}"
+                                        Tag="{Binding Id}"
+                                        VerticalAlignment="Center" />
+                            <Button Grid.Column="11"
+                                    Style="{DynamicResource IconButton}"
+                                    Content="&#xeded;"
+                                    ToolTip="{DynamicResource LOCGameActivityStoreColorEditColor}"
+                                    Click="BtPickChartColor_Click" />
                         </Grid>
-                    </Grid>
-                </ScrollViewer>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Grid>
+    </Grid>
 </UserControl>

@@ -1,11 +1,14 @@
+using System;
 using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
 using CommonPluginsControls.Controls;
 using CommonPluginsControls.LiveChartsCommon;
 using CommonPluginsShared;
+using CommonPluginsShared.Extensions;
 using GameActivity.Services;
 using LiveCharts.Wpf;
+using Playnite.SDK;
 
 namespace GameActivity.Controls
 {
@@ -16,7 +19,10 @@ namespace GameActivity.Controls
     /// </summary>
     public partial class AggregateSourcesChartView : UserControl
     {
+        private static ILogger Logger => LogManager.GetLogger();
+
         private CustomerToolTipForTime _weekCumulToolTip;
+        private bool _totalSourceIconRowVisible;
 
         /// <summary>True after the first successful <see cref="MarkLoaded"/> (lazy entry).</summary>
         public bool HasBeenLoaded { get; private set; }
@@ -95,6 +101,7 @@ namespace GameActivity.Controls
             InitializeComponent();
             Loaded += OnChartThemeLoaded;
             Unloaded += OnChartThemeUnloaded;
+            PART_ChartTotal.SizeChanged += OnChartTotalSizeChanged;
         }
 
         private void OnChartThemeLoaded(object sender, RoutedEventArgs e)
@@ -110,6 +117,181 @@ namespace GameActivity.Controls
         {
             Loaded -= OnChartThemeLoaded;
             Unloaded -= OnChartThemeUnloaded;
+            PART_ChartTotal.SizeChanged -= OnChartTotalSizeChanged;
+        }
+
+        private void OnChartTotalSizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            if (_totalSourceIconRowVisible)
+            {
+                SyncTotalSourceIconRowMargin();
+            }
+        }
+
+        /// <summary>
+        /// Fills the icon row under <see cref="ChartTotal"/> (one cell per Source column).
+        /// When <paramref name="visible"/> is false, the row is cleared and collapsed.
+        /// </summary>
+        /// <param name="points">Chart points in axis order (Icon / IconText / Name).</param>
+        /// <param name="visible">True when launcher icons are enabled and the total chart is shown.</param>
+        public void SetTotalSourceIconRow(IList<CustomerForTime> points, bool visible)
+        {
+            bool wasVisible = _totalSourceIconRowVisible;
+            PART_ChartTotalSourceIcons.Children.Clear();
+            _totalSourceIconRowVisible = false;
+
+            if (!visible || points == null || points.Count == 0)
+            {
+                PART_ChartTotalSourceIcons.Visibility = Visibility.Collapsed;
+                PART_ChartTotalSourceIcons.Columns = 1;
+                if (wasVisible)
+                {
+                    Common.LogDebug("[SourceIcons][axisRow] cleared");
+                }
+
+                return;
+            }
+
+            PART_ChartTotalSourceIcons.Columns = points.Count;
+            PART_ChartTotalSourceIcons.Rows = 1;
+
+            int imageCount = 0;
+            int glyphCount = 0;
+            int nameCount = 0;
+
+            for (int i = 0; i < points.Count; i++)
+            {
+                string cellKind;
+                PART_ChartTotalSourceIcons.Children.Add(CreateTotalSourceAxisCell(points[i], out cellKind));
+                if (cellKind == "image")
+                {
+                    imageCount++;
+                }
+                else if (cellKind == "glyph")
+                {
+                    glyphCount++;
+                }
+                else
+                {
+                    nameCount++;
+                }
+            }
+
+            PART_ChartTotalSourceIcons.Visibility = Visibility.Visible;
+            _totalSourceIconRowVisible = true;
+            SyncTotalSourceIconRowMargin();
+            Common.LogDebug(
+                $"[SourceIcons][axisRow] bind count={points.Count} images={imageCount} glyphs={glyphCount} names={nameCount}");
+        }
+
+        /// <summary>
+        /// Hides and clears the total Source icon row (cumul layout / non-Sources hosts).
+        /// </summary>
+        public void ClearTotalSourceIconRow()
+        {
+            SetTotalSourceIconRow(null, false);
+        }
+
+        private static FrameworkElement CreateTotalSourceAxisCell(CustomerForTime point, out string cellKind)
+        {
+            string name = point?.Name ?? string.Empty;
+            string iconPath = point?.Icon as string;
+            string iconText = point?.IconText ?? string.Empty;
+            bool hasImagePath = !iconPath.IsNullOrEmpty();
+            bool isCompactFallback = SourceIconResolver.IsCompactFallbackText(iconText, name);
+            bool hasGlyph = !iconText.IsNullOrEmpty() && !isCompactFallback;
+
+            if (hasImagePath)
+            {
+                cellKind = "image";
+                return new TextBlockWithIcon
+                {
+                    Mode = TextBlockWithIconMode.IconFirstOnly,
+                    Icon = iconPath,
+                    IconText = iconText,
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    ToolTip = name
+                };
+            }
+
+            if (hasGlyph)
+            {
+                cellKind = "glyph";
+                return new TextBlockWithIcon
+                {
+                    Mode = TextBlockWithIconMode.IconTextOnly,
+                    IconText = iconText,
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    FontSize = 18,
+                    ToolTip = name
+                };
+            }
+
+            // No image / glyph: 1–2 uppercase letters (never an empty cell, never a long axis name).
+            cellKind = "name";
+            string compact = iconText.IsNullOrEmpty()
+                ? SourceIconResolver.GetCompactFallbackLabel(name)
+                : iconText;
+            TextBlock label = new TextBlock
+            {
+                Text = compact,
+                TextAlignment = TextAlignment.Center,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
+                TextWrapping = TextWrapping.NoWrap,
+                TextTrimming = TextTrimming.CharacterEllipsis,
+                ToolTip = name
+            };
+
+            Style baseStyle = ResourceProvider.GetResource("BaseTextBlockStyle") as Style;
+            if (baseStyle != null)
+            {
+                label.Style = baseStyle;
+            }
+
+            object smallFont = ResourceProvider.GetResource("FontSizeSmall");
+            if (smallFont is double fontSize)
+            {
+                label.FontSize = fontSize;
+            }
+
+            return label;
+        }
+
+        private void SyncTotalSourceIconRowMargin()
+        {
+            if (!_totalSourceIconRowVisible || PART_ChartTotal == null)
+            {
+                return;
+            }
+
+            try
+            {
+                PART_ChartTotal.Update(true, true);
+                if (PART_ChartTotal.Model == null || PART_ChartTotal.Model.DrawMargin == null)
+                {
+                    PART_ChartTotalSourceIcons.Margin = new Thickness(0, 2, 0, 0);
+                    return;
+                }
+
+                double left = PART_ChartTotal.Model.DrawMargin.Left;
+                double plotWidth = PART_ChartTotal.Model.DrawMargin.Width;
+                double right = PART_ChartTotal.ActualWidth - left - plotWidth;
+                if (right < 0)
+                {
+                    right = 0;
+                }
+
+                PART_ChartTotalSourceIcons.Margin = new Thickness(left, 2, right, 0);
+            }
+            catch (Exception ex)
+            {
+                // Recoverable: row stays visible with unpadded margin.
+                Logger.Warn(ex, "[SourceIcons][axisRow] marginSyncFailed");
+                PART_ChartTotalSourceIcons.Margin = new Thickness(0, 2, 0, 0);
+            }
         }
 
         /// <summary>

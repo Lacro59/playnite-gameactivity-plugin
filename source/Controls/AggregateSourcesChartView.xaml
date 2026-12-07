@@ -45,32 +45,46 @@
                            HorizontalAlignment="Center"
                            Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" />
 
-                <lvc:CartesianChart x:Name="PART_ChartTotal" LegendLocation="None"
-                                    Grid.Row="1" Grid.Column="0"
-                                    DisableAnimations="True" AnimationsSpeed="10"
-                                    FontFamily="{DynamicResource CommonFont}">
-                    <lvc:CartesianChart.DataTooltip>
-                        <livechartscommon:CustomerToolTipForTime x:Name="PART_ChartTotal_ToolTip" />
-                    </lvc:CartesianChart.DataTooltip>
-                    <lvc:CartesianChart.AxisX>
-                        <lvc:Axis x:Name="PART_ChartTotal_X"
-                                  Style="{StaticResource GameActivityChartAxisStyle}"
-                                  ShowLabels="True"
-                                  FontFamily="{DynamicResource CommonFont}">
-                            <lvc:Axis.Separator>
-                                <lvc:Separator Step="1" Stroke="{DynamicResource TextBrushDarker}" />
-                            </lvc:Axis.Separator>
-                        </lvc:Axis>
-                    </lvc:CartesianChart.AxisX>
-                    <lvc:CartesianChart.AxisY>
-                        <lvc:Axis x:Name="PART_ChartTotal_Y"
-                                  Style="{StaticResource GameActivityChartAxisStyle}">
-                            <lvc:Axis.Separator>
-                                <lvc:Separator Stroke="{DynamicResource TextBrushDarker}" />
-                            </lvc:Axis.Separator>
-                        </lvc:Axis>
-                    </lvc:CartesianChart.AxisY>
-                </lvc:CartesianChart>
+                <Grid Grid.Row="1" Grid.Column="0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <lvc:CartesianChart x:Name="PART_ChartTotal" LegendLocation="None"
+                                        Grid.Row="0"
+                                        DisableAnimations="True" AnimationsSpeed="10"
+                                        FontFamily="{DynamicResource CommonFont}">
+                        <lvc:CartesianChart.DataTooltip>
+                            <livechartscommon:CustomerToolTipForTime x:Name="PART_ChartTotal_ToolTip" />
+                        </lvc:CartesianChart.DataTooltip>
+                        <lvc:CartesianChart.AxisX>
+                            <lvc:Axis x:Name="PART_ChartTotal_X"
+                                      Style="{StaticResource GameActivityChartAxisStyle}"
+                                      ShowLabels="True"
+                                      FontFamily="{DynamicResource CommonFont}">
+                                <lvc:Axis.Separator>
+                                    <lvc:Separator Step="1" Stroke="{DynamicResource TextBrushDarker}" />
+                                </lvc:Axis.Separator>
+                            </lvc:Axis>
+                        </lvc:CartesianChart.AxisX>
+                        <lvc:CartesianChart.AxisY>
+                            <lvc:Axis x:Name="PART_ChartTotal_Y"
+                                      Style="{StaticResource GameActivityChartAxisStyle}">
+                                <lvc:Axis.Separator>
+                                    <lvc:Separator Stroke="{DynamicResource TextBrushDarker}" />
+                                </lvc:Axis.Separator>
+                            </lvc:Axis>
+                        </lvc:CartesianChart.AxisY>
+                    </lvc:CartesianChart>
+
+                    <!-- Source icons under columns (Images/Sources → platform → glyph/name). Hidden when ShowLauncherIcons is off. -->
+                    <UniformGrid x:Name="PART_ChartTotalSourceIcons"
+                                 Grid.Row="1"
+                                 Rows="1"
+                                 Margin="0,2,0,0"
+                                 Visibility="Collapsed" />
+                </Grid>
 
                 <lvc:PieChart x:Name="PART_ChartTotalPie" LegendLocation="None"
                               Grid.Row="1" Grid.Column="1"

@@ -917,6 +917,8 @@ namespace GameActivity
                 UpdateMissingStoreColors();
             }
 
+            EnsureStoreColorKinds(Settings);
+
             RefreshMsiAfterburnerMahmSensors();
             NotifyMonitoringProviderLatencyPillProperties();
             GameActivitySettingsView.CancelEditingExcludeTrackingChanges();
@@ -1173,7 +1175,7 @@ namespace GameActivity
 
         #endregion
 
-        #region Store colours 
+        #region Store colours
 
         /// <summary>
         /// Ensures <paramref name="settings"/>.<see cref="GameActivitySettings.IgnoredMismatchGameIds"/> is non-null.
@@ -1223,6 +1225,7 @@ namespace GameActivity
                 .Where(c => c != null && !string.IsNullOrEmpty(c.Name))
                 .ToList();
 
+            bool mutated = false;
             if (cleaned.Count != beforeCount)
             {
                 int removed = beforeCount - cleaned.Count;
@@ -1230,10 +1233,78 @@ namespace GameActivity
                     $"SanitizeStoreColors: removed {removed} invalid StoreColor entry/entries " +
                     $"(null entry or empty Name); {cleaned.Count} remaining.");
                 settings.StoreColors = cleaned;
-                return true;
+                mutated = true;
             }
 
-            return false;
+            if (EnsureStoreColorKinds(settings))
+            {
+                mutated = true;
+            }
+
+            return mutated;
+        }
+
+        /// <summary>
+        /// Resolves <see cref="StoreColor.Kind"/> for entries still at <see cref="StoreColorKind.Unknown"/>
+        /// by looking up <see cref="StoreColor.Id"/> in Playnite Sources then Platforms.
+        /// </summary>
+        /// <param name="settings">Settings instance; ignored if null.</param>
+        /// <returns><c>true</c> when at least one Kind was assigned.</returns>
+        internal static bool EnsureStoreColorKinds(GameActivitySettings settings)
+        {
+            if (settings?.StoreColors == null || settings.StoreColors.Count == 0)
+            {
+                return false;
+            }
+
+            int migrated = 0;
+            for (int i = 0; i < settings.StoreColors.Count; i++)
+            {
+                StoreColor entry = settings.StoreColors[i];
+                if (entry == null || entry.Kind != StoreColorKind.Unknown)
+                {
+                    continue;
+                }
+
+                StoreColorKind resolved = ResolveStoreColorKind(entry.Id);
+                if (resolved == StoreColorKind.Unknown)
+                {
+                    continue;
+                }
+
+                entry.Kind = resolved;
+                migrated++;
+            }
+
+            if (migrated > 0)
+            {
+                Common.LogDebug($"[StoreColors][kind] migrated count={migrated}");
+            }
+
+            return migrated > 0;
+        }
+
+        /// <summary>
+        /// Maps a Playnite database id to <see cref="StoreColorKind"/>.
+        /// </summary>
+        internal static StoreColorKind ResolveStoreColorKind(Guid id)
+        {
+            if (id == Guid.Empty || API.Instance?.Database == null)
+            {
+                return StoreColorKind.Unknown;
+            }
+
+            if (API.Instance.Database.Sources?.Get(id) != null)
+            {
+                return StoreColorKind.Source;
+            }
+
+            if (API.Instance.Database.Platforms?.Get(id) != null)
+            {
+                return StoreColorKind.Platform;
+            }
+
+            return StoreColorKind.Unknown;
         }
 
         /// <summary>
@@ -1277,7 +1348,13 @@ namespace GameActivity
                     continue;
                 }
 
-                Settings.StoreColors.Add(new StoreColor { Name = name, Id = id, Fill = GetColor(name) });
+                Settings.StoreColors.Add(new StoreColor
+                {
+                    Name = name,
+                    Id = id,
+                    Fill = GetColor(name),
+                    Kind = StoreColorKind.Source
+                });
                 existingByName.Add(name); // Keep the set in sync for the platforms loop below
             }
 
@@ -1298,7 +1375,13 @@ namespace GameActivity
                     continue;
                 }
 
-                Settings.StoreColors.Add(new StoreColor { Name = name, Id = platform.Id, Fill = GetColor(name) });
+                Settings.StoreColors.Add(new StoreColor
+                {
+                    Name = name,
+                    Id = platform.Id,
+                    Fill = GetColor(name),
+                    Kind = StoreColorKind.Platform
+                });
                 existingByName.Add(name);
             }
 
@@ -1342,7 +1425,13 @@ namespace GameActivity
                 {
                     continue;
                 }
-                byName[name] = new StoreColor { Name = name, Id = id, Fill = GetColor(name) };
+                byName[name] = new StoreColor
+                {
+                    Name = name,
+                    Id = id,
+                    Fill = GetColor(name),
+                    Kind = StoreColorKind.Source
+                };
             }
 
             // ── Platforms ─────────────────────────────────────────────────────────
@@ -1361,7 +1450,13 @@ namespace GameActivity
                 {
                     continue;
                 }
-                byName[name] = new StoreColor { Name = name, Id = platform.Id, Fill = GetColor(name) };
+                byName[name] = new StoreColor
+                {
+                    Name = name,
+                    Id = platform.Id,
+                    Fill = GetColor(name),
+                    Kind = StoreColorKind.Platform
+                };
             }
 
             return byName.Values

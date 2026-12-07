@@ -664,14 +664,13 @@ namespace GameActivity.Views
             IEnumerable<string> ListSourceName = ActivityListByGame.Select(x => x.GameSourceName).Distinct();
             foreach (string sourcename in ListSourceName)
             {
-                string Icon = PlayniteTools.GetPlatformIcon(sourcename);
-                string IconText = TransformIcon.Get(sourcename);
+                SourceIconResolution sourceIcon = SourceIconResolver.Resolve(sourcename);
 
                 FilterSourceItems.Add(new ListSource
                 {
                     TypeStoreIcon = ModeSimple,
-                    SourceIcon = Icon,
-                    SourceIconText = IconText,
+                    SourceIcon = sourceIcon.IconPath,
+                    SourceIconText = sourceIcon.IconText,
                     SourceName = sourcename,
                     SourceNameShort = sourcename,
                     IsCheck = false
@@ -1104,8 +1103,10 @@ namespace GameActivity.Views
                     }
                     else if (kindSnapshot == AggregateKind.Sources)
                     {
-                        point.Icon = PlayniteTools.GetPlatformIcon(fullName);
-                        point.IconText = TransformIcon.Get(fullName, returnDefault: true);
+                        // returnDefault false: unknown Sources keep the raw name (axis row / tooltip), not the Playnite glyph.
+                        SourceIconResolution sourceIcon = SourceIconResolver.Resolve(fullName, returnDefaultGlyph: false);
+                        point.Icon = sourceIcon.IconPath;
+                        point.IconText = sourceIcon.IconText;
                     }
                     else
                     {
@@ -1121,7 +1122,7 @@ namespace GameActivity.Views
                     }
                     else if (showLauncherIcons && kindSnapshot == AggregateKind.Sources)
                     {
-                        labels[compteur] = TransformIcon.Get(fullName, returnDefault: true);
+                        labels[compteur] = point.IconText;
                     }
                     else
                     {
@@ -1216,6 +1217,7 @@ namespace GameActivity.Views
                         totalLabel.Visibility = Visibility.Hidden;
                         totalCard.Visibility = Visibility.Collapsed;
                         PART_AggregateSourcesCharts.ChartTotalPie.Visibility = Visibility.Collapsed;
+                        PART_AggregateSourcesCharts.ClearTotalSourceIconRow();
                         PART_AggregateSourcesCharts.ApplyCumulPlaytimeStoreLayout(true);
                     }
                     else
@@ -1228,6 +1230,11 @@ namespace GameActivity.Views
                             PART_AggregateSourcesCharts.ChartTotalPie.Visibility = result.showTotalHoursChart
                                 ? Visibility.Visible
                                 : Visibility.Collapsed;
+                            if (!result.showTotalHoursChart)
+                            {
+                                PART_AggregateSourcesCharts.ClearTotalSourceIconRow();
+                            }
+
                             PART_AggregateSourcesCharts.ApplyCumulPlaytimeStoreLayout(false);
                         }
                     }
@@ -1359,9 +1366,25 @@ namespace GameActivity.Views
                     }
 
                     totalAxisX.Labels = result.labels;
-                    totalAxisX.ShowLabels = true;
                     int axisStep = GetChartAxisLabelStep(result.labels?.Length ?? 0, SourcesTimeAxisMaxLabels);
                     totalAxisX.Separator = new LiveCharts.Wpf.Separator { Step = axisStep, IsEnabled = true };
+
+                    if (useSourcesCharts && result.showTotalHoursChart && !result.adjustGridDay)
+                    {
+                        // Image row under columns when launcher icons are on; axis labels stay names when off.
+                        bool showSourceIconRow = ShowIcon;
+                        PART_AggregateSourcesCharts.SetTotalSourceIconRow(result.items, showSourceIconRow);
+                        totalAxisX.ShowLabels = !showSourceIconRow;
+                    }
+                    else
+                    {
+                        if (useSourcesCharts)
+                        {
+                            PART_AggregateSourcesCharts.ClearTotalSourceIconRow();
+                        }
+
+                        totalAxisX.ShowLabels = true;
+                    }
 
                     Common.LogDebug($"PeriodView: MonthChart UI bind mode={kindSnapshot} host={(useSourcesCharts ? "Sources" : "Mono")} tooltip icon={result.showTooltipIcon} label={result.showTooltipLabel} mode={result.tooltipMode} series={result.items.Count} step={axisStep} adjustGridDay={result.adjustGridDay}");
 
@@ -1792,7 +1815,9 @@ namespace GameActivity.Views
                 for (int i = 0; i < sourceNamesWithData.Count; i++)
                 {
                     string src = sourceNamesWithData[i];
-                    sourceLabels.Add(showLauncherIcons ? TransformIcon.Get(src, returnDefault: true) : src);
+                    sourceLabels.Add(showLauncherIcons
+                        ? SourceIconResolver.Resolve(src, returnDefaultGlyph: true).IconText
+                        : src);
                     valuesBySourceArr[i] = valuesBySource[src];
                 }
 
@@ -1908,6 +1933,7 @@ namespace GameActivity.Views
                             string sourceName = data.SourceNames[iSource];
                             string sourceLabel = data.SourceLabels[iSource];
                             long[] valuesArr = data.ValuesBySource[iSource];
+                            SourceIconResolution sourceIcon = SourceIconResolver.Resolve(sourceName, returnDefaultGlyph: true);
 
                             ChartValues<CustomerForTime> values = new ChartValues<CustomerForTime>();
                             for (int w = 0; w < data.DatesPeriodes.Count; w++)
@@ -1916,8 +1942,8 @@ namespace GameActivity.Views
                                 {
                                     Name = sourceName,
                                     Values = (int)valuesArr[w],
-                                    Icon = PlayniteTools.GetPlatformIcon(sourceName),
-                                    IconText = TransformIcon.Get(sourceName, returnDefault: true)
+                                    Icon = sourceIcon.IconPath,
+                                    IconText = sourceIcon.IconText
                                 });
                             }
 
@@ -2183,6 +2209,8 @@ namespace GameActivity.Views
                 gameIcon = API.Instance.Database.GetFullFilePath(gameIcon);
             }
 
+            SourceIconResolution sourceIcon = SourceIconResolver.Resolve(sourceName);
+
             return new ListActivities
             {
                 Id = gameActivities.Id,
@@ -2193,7 +2221,7 @@ namespace GameActivity.Views
                 GameElapsedSeconds = elapsedSeconds,
                 TimePlayedInPeriod = timePlayedInPeriod,
                 GameSourceName = sourceName,
-                GameSourceIcon = TransformIcon.Get(sourceName),
+                GameSourceIcon = sourceIcon.IconText,
                 DateActivity = gameActivities.GetListDateActivity(),
                 AvgCPU = avgCPU + "%",
                 AvgGPU = avgGPU + "%",
@@ -2215,8 +2243,8 @@ namespace GameActivity.Views
                 PCConfigurationId = sessionActivity.IdConfiguration,
                 PCName = config != null ? config.Name : string.Empty,
                 TypeStoreIcon = ModeSimple,
-                SourceIcon = PlayniteTools.GetPlatformIcon(sourceName),
-                SourceIconText = TransformIcon.Get(sourceName),
+                SourceIcon = sourceIcon.IconPath,
+                SourceIconText = sourceIcon.IconText,
                 GameActionName = sessionActivity.GameActionName
             };
         }
