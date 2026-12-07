@@ -389,4 +389,11 @@ Playnite のクラッシュ後に作成された可能性があります。
     <!-- Temporary workaround until Playnite supports cross-extension data sharing -->
     <sys:String x:Key="LOCGameActivitySubstPlayStateTime">PlayState の一時停止時間をセッション時間から差し引く</sys:String>
 
+
+    <!-- ==================== Configuration — Source / Platform icons ==================== -->
+
+    <sys:String x:Key="LOCGameActivityStoreColorEditColor">Edit chart color</sys:String>
+    <sys:String x:Key="LOCGameActivityStoreColorPickIcon">Choose a custom icon image</sys:String>
+    <sys:String x:Key="LOCGameActivityStoreColorResetIcon">Reset to the default icon (remove custom file)</sys:String>
+
 </ResourceDictionary>
