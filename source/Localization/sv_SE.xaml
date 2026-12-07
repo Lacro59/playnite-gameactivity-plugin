@@ -388,4 +388,11 @@ Use when several devices share the same Sensor ID (e.g. multiple GPUs). Decimal 
     <!-- Temporary workaround until Playnite supports cross-extension data sharing -->
     <sys:String x:Key="LOCGameActivitySubstPlayStateTime">Subtrahera PlayState paustid från sessionens varaktighet</sys:String>
 
+
+    <!-- ==================== Configuration — Source / Platform icons ==================== -->
+
+    <sys:String x:Key="LOCGameActivityStoreColorEditColor">Edit chart color</sys:String>
+    <sys:String x:Key="LOCGameActivityStoreColorPickIcon">Choose a custom icon image</sys:String>
+    <sys:String x:Key="LOCGameActivityStoreColorResetIcon">Reset to the default icon (remove custom file)</sys:String>
+
 </ResourceDictionary>
