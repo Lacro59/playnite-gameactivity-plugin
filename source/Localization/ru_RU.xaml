@@ -91,20 +91,20 @@
     <sys:String x:Key="LOCGaMismatchSnapshotsColLastActivity">Last activity (before)</sys:String>
     <sys:String x:Key="LOCGaMismatchSnapshotsColAppliedPlaytime">Applied playtime</sys:String>
     <sys:String x:Key="LOCGaMismatchSnapshotsColAppliedPlayCount">Applied play count</sys:String>
-    <sys:String x:Key="LOCGaMismatchSnapshotsRestore">Restore</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsRestore">Восстановить</sys:String>
     <sys:String x:Key="LOCGaMismatchSnapshotsRestoreTooltip">Restore Playnite Playtime / PlayCount / LastActivity from the selected snapshot</sys:String>
     <sys:String x:Key="LOCGaMismatchSnapshotsRestoreConfirmTitle">Restore Playnite playtime?</sys:String>
     <sys:String x:Key="LOCGaMismatchSnapshotsRestoreConfirm">Restore Playtime / PlayCount / LastActivity for {0} from the snapshot taken on {1}?</sys:String>
     <sys:String x:Key="LOCGaMismatchSnapshotsRestoreOk">Playnite values restored.</sys:String>
-    <sys:String x:Key="LOCGaMismatchSnapshotsRestoreFail">Restore failed.</sys:String>
-    <sys:String x:Key="LOCGaMismatchSnapshotsExport">Export</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsRestoreFail">Ошибка восстановления.</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsExport">Экспорт</sys:String>
     <sys:String x:Key="LOCGaMismatchSnapshotsExportTooltip">Export the selected snapshot JSON</sys:String>
-    <sys:String x:Key="LOCGaMismatchSnapshotsExportFail">Export failed.</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsExportFail">Ошибка экспорта.</sys:String>
     <sys:String x:Key="LOCGaMismatchSnapshotsView">View</sys:String>
     <sys:String x:Key="LOCGaMismatchSnapshotsViewTooltip">Open the selected snapshot JSON</sys:String>
-    <sys:String x:Key="LOCGaMismatchSnapshotsRefresh">Refresh</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsRefresh">Обновить</sys:String>
     <sys:String x:Key="LOCGaMismatchSnapshotsRefreshTooltip">Reload snapshots from disk</sys:String>
-    <sys:String x:Key="LOCGaMismatchSnapshotsOpenFolder">Open folder</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsOpenFolder">Открыть папку</sys:String>
     <sys:String x:Key="LOCGaMismatchSnapshotsOpenFolderTooltip">Open the local snapshots folder</sys:String>
 
     <!-- ==================== GameActivityViewSingle — dual playtime ==================== -->
