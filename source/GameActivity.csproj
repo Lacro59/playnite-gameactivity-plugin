@@ -273,6 +273,7 @@
     <Compile Include="Services\AggregatePieChartHelper.cs" />
     <Compile Include="Services\ChartThemeBrushes.cs" />
     <Compile Include="Services\ChartCategoricalColors.cs" />
+    <Compile Include="Services\ChartSessionSeriesBuilder.cs" />
     <Compile Include="Views\AlarmToastView.xaml.cs">
       <DependentUpon>AlarmToastView.xaml</DependentUpon>
     </Compile>

@@ -677,20 +677,12 @@ namespace GameActivity.Controls
             {
                 if (gameActivities?.FilterItems == null)
                 {
+                    Common.LogDebug("[ChartTime][render-day] skipped reason=no-filter-items");
                     return;
                 }
 
                 string[] listDate;
-                ChartValues<CustomerForTime> series1 = new ChartValues<CustomerForTime>();
-                ChartValues<CustomerForTime> series2 = new ChartValues<CustomerForTime>();
-                ChartValues<CustomerForTime> series3 = new ChartValues<CustomerForTime>();
-                ChartValues<CustomerForTime> series4 = new ChartValues<CustomerForTime>();
-                ChartValues<CustomerForTime> series5 = new ChartValues<CustomerForTime>();
-
-                bool hasData2 = false;
-                bool hasData3 = false;
-                bool hasData4 = false;
-                bool hasData5 = false;
+                List<ChartSessionDaySlot> daySlots = new List<ChartSessionDaySlot>();
 
                 List<Activity> activities = ApplyPeriodFilter(Serialization.GetClone(gameActivities.FilterItems));
                 if (activities == null || activities.Count == 0)
@@ -700,6 +692,8 @@ namespace GameActivity.Controls
                     _totalDataPoints = 0;
                     _lastWindowSize = 0;
                     UpdateNavBarBounds();
+                    Common.LogDebug(
+                        $"[ChartTime][render-day] days=0 series=0 maxSessions=0 cumul={PluginDatabase.PluginSettings.CumulPlaytimeSession}");
                     return;
                 }
 
@@ -749,19 +743,12 @@ namespace GameActivity.Controls
                     {
                         string dt = dtList[i];
                         listDate[i - newLimit] = dt;
-
-                        CustomerForTime placeholder = new CustomerForTime
+                        daySlots.Add(new ChartSessionDaySlot
                         {
-                            Name = dt,
+                            Key = dt,
+                            DisplayName = dt,
                             SecondaryName = GetRelativeDateString(DateTime.ParseExact(dt, "yyyy-MM-dd", null).ToLocalTime()),
-                            Values = 0,
-                            HideIsZero = true,
-                        };
-                        series1.Add(placeholder);
-                        series2.Add(placeholder);
-                        series3.Add(placeholder);
-                        series4.Add(placeholder);
-                        series5.Add(placeholder);
+                        });
                     }
 
                     _totalDataPoints = totalDistinctDays;
@@ -801,18 +788,12 @@ namespace GameActivity.Controls
                         {
                             string dateStr = dateMin.AddDays(i).ToString("yyyy-MM-dd");
                             listDate[i] = dateStr;
-                            CustomerForTime placeholder = new CustomerForTime
+                            daySlots.Add(new ChartSessionDaySlot
                             {
-                                Name = dateStr,
+                                Key = dateStr,
+                                DisplayName = dateStr,
                                 SecondaryName = GetRelativeDateString(dateMin.AddDays(i)),
-                                Values = 0,
-                                HideIsZero = true,
-                            };
-                            series1.Add(placeholder);
-                            series2.Add(placeholder);
-                            series3.Add(placeholder);
-                            series4.Add(placeholder);
-                            series5.Add(placeholder);
+                            });
                         }
 
                         _totalDataPoints = totalDays;
@@ -839,19 +820,12 @@ namespace GameActivity.Controls
                         {
                             string dateStr = dateStart.AddDays(-i).ToString("yyyy-MM-dd");
                             listDate[limit - i] = dateStr;
-
-                            CustomerForTime placeholder = new CustomerForTime
+                            daySlots.Add(new ChartSessionDaySlot
                             {
-                                Name = dateStr,
+                                Key = dateStr,
+                                DisplayName = dateStr,
                                 SecondaryName = GetRelativeDateString(dateStart.AddDays(-i)),
-                                Values = 0,
-                                HideIsZero = true,
-                            };
-                            series1.Add(placeholder);
-                            series2.Add(placeholder);
-                            series3.Add(placeholder);
-                            series4.Add(placeholder);
-                            series5.Add(placeholder);
+                            });
                         }
 
                         _totalDataPoints = fullTotalDays;
@@ -860,149 +834,31 @@ namespace GameActivity.Controls
                 }
 
                 LocalDateConverter localDateConverter = new LocalDateConverter();
-                bool cumulSessions = PluginDatabase.PluginSettings.CumulPlaytimeSession;
-                int effectiveLimit = listDate.Length - 1;
-
-                for (int iActivity = 0; iActivity < activities.Count; iActivity++)
+                for (int iDay = 0; iDay < daySlots.Count; iDay++)
                 {
-                    ulong elapsedSeconds = activities[iActivity].ElapsedSeconds;
-                    DateTime sessionLocal = Convert
-                        .ToDateTime(activities[iActivity].DateSession)
-                        .ToLocalTime();
-                    string dateSession = sessionLocal.ToString("yyyy-MM-dd");
-
-                    for (int iDay = effectiveLimit; iDay >= 0; iDay--)
+                    ChartSessionDaySlot slot = daySlots[iDay];
+                    try
                     {
-                        if (listDate[iDay] != dateSession)
-                        {
-                            continue;
-                        }
-
-                        string displayName = series1[iDay].Name;
-                        try
-                        {
-                            displayName = (string)
-                                localDateConverter.Convert(
-                                    DateTime
-                                        .ParseExact(series1[iDay].Name, "yyyy-MM-dd", null)
-                                        .ToLocalTime(),
-                                    null,
-                                    null,
-                                    CultureInfo.CurrentCulture
-                                );
-                        }
-                        catch { }
-
-                        string secName = series1[iDay].SecondaryName;
-
-                        if (cumulSessions)
-                        {
-                            series1[iDay] = new CustomerForTime
-                            {
-                                Name = displayName,
-                                SecondaryName = secName,
-                                Values = series1[iDay].Values + (long)elapsedSeconds,
-                                SessionDate = sessionLocal,
-                            };
-                            continue;
-                        }
-
-                        if (series1[iDay].Values == 0)
-                        {
-                            series1[iDay] = new CustomerForTime
-                            {
-                                Name = displayName,
-                                SecondaryName = secName,
-                                Values = (long)elapsedSeconds,
-                                SessionDate = sessionLocal,
-                            };
-                            continue;
-                        }
-                        if (series2[iDay].Values == 0)
-                        {
-                            hasData2 = true;
-                            series2[iDay] = new CustomerForTime
-                            {
-                                Name = displayName,
-                                SecondaryName = secName,
-                                Values = (long)elapsedSeconds,
-                                SessionDate = sessionLocal,
-                            };
-                            continue;
-                        }
-                        if (series3[iDay].Values == 0)
-                        {
-                            hasData3 = true;
-                            series3[iDay] = new CustomerForTime
-                            {
-                                Name = displayName,
-                                SecondaryName = secName,
-                                Values = (long)elapsedSeconds,
-                                SessionDate = sessionLocal,
-                            };
-                            continue;
-                        }
-                        if (series4[iDay].Values == 0)
-                        {
-                            hasData4 = true;
-                            series4[iDay] = new CustomerForTime
-                            {
-                                Name = displayName,
-                                SecondaryName = secName,
-                                Values = (long)elapsedSeconds,
-                                SessionDate = sessionLocal,
-                            };
-                            continue;
-                        }
-                        if (series5[iDay].Values == 0)
-                        {
-                            hasData5 = true;
-                            series5[iDay] = new CustomerForTime
-                            {
-                                Name = displayName,
-                                SecondaryName = secName,
-                                Values = (long)elapsedSeconds,
-                                SessionDate = sessionLocal,
-                            };
-                            continue;
-                        }
+                        slot.DisplayName = (string)localDateConverter.Convert(
+                            DateTime.ParseExact(slot.Key, "yyyy-MM-dd", null).ToLocalTime(),
+                            null,
+                            null,
+                            CultureInfo.CurrentCulture);
+                    }
+                    catch (Exception ex)
+                    {
+                        // Keep raw yyyy-MM-dd DisplayName; conversion failure is non-fatal.
+                        Common.LogDebug($"[ChartTime][label-date] key={slot.Key} error={ex.Message}");
                     }
                 }
 
-                SeriesCollection activityForGameSeries = new SeriesCollection();
-
-                if (cumulSessions)
-                {
-                    activityForGameSeries.Add(
-                        new ColumnSeries
-                        {
-                            Title = "1",
-                            Values = series1,
-                            Fill = PluginDatabase.PluginSettings.ChartColors,
-                        }
-                    );
-                }
-                else
-                {
-                    activityForGameSeries.Add(new ColumnSeries { Title = "1", Values = series1 });
-                }
-
-                if (hasData2)
-                {
-                    activityForGameSeries.Add(new ColumnSeries { Title = "2", Values = series2 });
-                }
-                if (hasData3)
-                {
-                    activityForGameSeries.Add(new ColumnSeries { Title = "3", Values = series3 });
-                }
-                if (hasData4)
-                {
-                    activityForGameSeries.Add(new ColumnSeries { Title = "4", Values = series4 });
-                }
-                if (hasData5)
-                {
-                    activityForGameSeries.Add(new ColumnSeries { Title = "5", Values = series5 });
-                }
+                bool cumulSessions = PluginDatabase.PluginSettings.CumulPlaytimeSession;
+                ChartSessionSeriesBuildResult seriesBuild = ChartSessionSeriesBuilder.Build(
+                    daySlots,
+                    activities,
+                    cumulSessions,
+                    PluginDatabase.PluginSettings.ChartColors);
+                SeriesCollection activityForGameSeries = seriesBuild.Series;
 
                 for (int iDay = 0; iDay < listDate.Length; iDay++)
                 {
@@ -1039,6 +895,9 @@ namespace GameActivity.Controls
                 UpdateNavBarBounds();
 
                 ControlDataContext.NavLabel = PluginChartNavBar.BuildRangeLabel(listDate);
+
+                Common.LogDebug(
+                    $"[ChartTime][render-day] days={daySlots.Count} series={seriesBuild.SeriesCount} maxSessions={seriesBuild.MaxSessionsPerDay} cumul={cumulSessions}");
             }
             catch (Exception ex)
             {
