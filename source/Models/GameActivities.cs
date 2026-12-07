@@ -1,3 +1,4 @@
+using CommonPluginsShared;
 using CommonPluginsShared.Collections;
 using CommonPlayniteShared.Converters;
 using GameActivity.Services;
@@ -533,7 +534,10 @@ namespace GameActivity.Models
 		/// Gets the date of a specific session based on selection criteria.
 		/// </summary>
 		/// <param name="dateSelected">The selected date to match.</param>
-		/// <param name="title">The title indicator for duplicate session dates.</param>
+		/// <param name="title">
+		/// Rank among sessions that share the same date (1-based). Empty or non-numeric
+		/// values select the first occurrence.
+		/// </param>
 		/// <returns>The matching session date, or the last session date if no match is found.</returns>
 		public DateTime GetDateSelectedSession(DateTime? dateSelected, string title)
 		{
@@ -544,19 +548,28 @@ namespace GameActivity.Models
 
 			int timeIgnore = GetTimeIgnoreThreshold();
 			int indicator = 1;
+			// Empty / non-numeric title = first occurrence of that date (main view passes "").
+			int titleValue;
+			if (!int.TryParse(title, out titleValue) || titleValue < 1)
+			{
+				titleValue = 1;
+			}
 
 			foreach (Activity activity in Items.Where(x => (int)x.ElapsedSeconds > timeIgnore))
 			{
 				DateTime dateTemp = Convert.ToDateTime(activity.DateSession).ToLocalTime();
 				if (dateSelected.Value.ToString("yyyy-MM-dd HH:mm:ss") == dateTemp.ToString("yyyy-MM-dd HH:mm:ss"))
 				{
-					if (int.TryParse(title, out int titleValue) && indicator == titleValue)
+					if (indicator == titleValue)
 					{
 						return dateTemp.ToUniversalTime();
 					}
 					indicator++;
 				}
 			}
+
+			Common.LogDebug(
+				$"[GameActivities][session-resolve] fallback=lastSession date={dateSelected.Value:yyyy-MM-dd HH:mm:ss} title=\"{title ?? string.Empty}\" reason=no-match");
 
 			return GetLastSession();
 		}
