@@ -289,6 +289,10 @@
     <sys:String x:Key="LOCGameActivityTime">Время</sys:String>
     <sys:String x:Key="LOCGameActivityLog">Логи</sys:String>
     <sys:String x:Key="LOCGameActivityTimeTitle">Всего часов по дням</sys:String>
+    <sys:String x:Key="LOCGameActivityDayChartTotal">Total</sys:String>
+    <sys:String x:Key="LOCGameActivityDayChartByGame">By game</sys:String>
+    <sys:String x:Key="LOCGameActivityDayChartByGameDisabledTooltip">By-game stacking is only available for periods of 62 days or less.</sys:String>
+    <sys:String x:Key="LOCGameActivityDayChartOthersMinPercent">Day chart — fold games under this % of period playtime into Others (only when more than 10 games; then Top 10)</sys:String>
     <sys:String x:Key="LOCGameActivityLogTitle">Детали последней сессии</sys:String>
     <sys:String x:Key="LOCGameActivityLogTitleDate">Детали сессии для</sys:String>
     <sys:String x:Key="LOCGameActivityLvGamesLastActivity">Посл. сессия</sys:String>
