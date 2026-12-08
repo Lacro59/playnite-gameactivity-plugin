@@ -13,6 +13,17 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="/GameActivity;component/Resources/ChartAxisStyles.xaml" />
             </ResourceDictionary.MergedDictionaries>
+            <!-- Text toggle: NavToggleButton is 32×32 for icons; override Width for labels. -->
+            <Style x:Key="DayChartModeToggleButton" TargetType="ToggleButton"
+                   BasedOn="{StaticResource NavToggleButton}">
+                <Setter Property="Width" Value="Auto" />
+                <Setter Property="Height" Value="28" />
+                <Setter Property="MinWidth" Value="65" />
+                <Setter Property="Padding" Value="10,4" />
+                <Setter Property="FontFamily" Value="{DynamicResource CommonFont}" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="Margin" Value="0" />
+            </Style>
         </ResourceDictionary>
     </UserControl.Resources>
 
@@ -143,19 +154,13 @@
                             Margin="0,4,0,0">
                     <ToggleButton x:Name="PART_DayChartTotal"
                                   Content="{DynamicResource LOCGameActivityDayChartTotal}"
-                                  Style="{DynamicResource NavToggleButton}"
-                                  MinWidth="65"
-                                  Height="28"
-                                  Padding="10,4"
+                                  Style="{StaticResource DayChartModeToggleButton}"
                                   Margin="0,0,8,0"
                                   IsChecked="True"
                                   Click="DayChartModeToggle_Click" />
                     <ToggleButton x:Name="PART_DayChartByGame"
                                   Content="{DynamicResource LOCGameActivityDayChartByGame}"
-                                  Style="{DynamicResource NavToggleButton}"
-                                  MinWidth="65"
-                                  Height="28"
-                                  Padding="10,4"
+                                  Style="{StaticResource DayChartModeToggleButton}"
                                   IsChecked="False"
                                   Click="DayChartModeToggle_Click" />
                 </StackPanel>
