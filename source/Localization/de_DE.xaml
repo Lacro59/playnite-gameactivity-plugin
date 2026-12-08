@@ -287,6 +287,10 @@ Use when several devices share the same Sensor ID (e.g. multiple GPUs). Decimal 
     <sys:String x:Key="LOCGameActivityTime">Zeit</sys:String>
     <sys:String x:Key="LOCGameActivityLog">Log</sys:String>
     <sys:String x:Key="LOCGameActivityTimeTitle">Gesamtzeit in Stunden pro Tag</sys:String>
+    <sys:String x:Key="LOCGameActivityDayChartTotal">Total</sys:String>
+    <sys:String x:Key="LOCGameActivityDayChartByGame">By game</sys:String>
+    <sys:String x:Key="LOCGameActivityDayChartByGameDisabledTooltip">By-game stacking is only available for periods of 62 days or less.</sys:String>
+    <sys:String x:Key="LOCGameActivityDayChartOthersMinPercent">Day chart — fold games under this % of period playtime into Others (only when more than 10 games; then Top 10)</sys:String>
     <sys:String x:Key="LOCGameActivityLogTitle">Details zur letzten Spiele-Session</sys:String>
     <sys:String x:Key="LOCGameActivityLogTitleDate">Details zur Spiele-Session für</sys:String>
     <sys:String x:Key="LOCGameActivityLvGamesLastActivity">Letzte Spiele-Session</sys:String>
