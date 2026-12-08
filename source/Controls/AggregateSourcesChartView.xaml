@@ -137,7 +137,28 @@
                     </lvc:CartesianChart.AxisY>
                 </lvc:CartesianChart>
 
-                <Label Grid.Row="2" FontSize="12" Content=" " />
+                <StackPanel x:Name="PART_DayChartModePanel" Grid.Row="2"
+                            Orientation="Horizontal"
+                            HorizontalAlignment="Center"
+                            Margin="0,4,0,0">
+                    <ToggleButton x:Name="PART_DayChartTotal"
+                                  Content="{DynamicResource LOCGameActivityDayChartTotal}"
+                                  Style="{DynamicResource NavToggleButton}"
+                                  MinWidth="65"
+                                  Height="28"
+                                  Padding="10,4"
+                                  Margin="0,0,8,0"
+                                  IsChecked="True"
+                                  Click="DayChartModeToggle_Click" />
+                    <ToggleButton x:Name="PART_DayChartByGame"
+                                  Content="{DynamicResource LOCGameActivityDayChartByGame}"
+                                  Style="{DynamicResource NavToggleButton}"
+                                  MinWidth="65"
+                                  Height="28"
+                                  Padding="10,4"
+                                  IsChecked="False"
+                                  Click="DayChartModeToggle_Click" />
+                </StackPanel>
             </Grid>
         </Border>
 

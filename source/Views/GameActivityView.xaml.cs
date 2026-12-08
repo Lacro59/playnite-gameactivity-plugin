@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Windows;
 using Playnite.SDK;
 using Playnite.SDK.Models;
@@ -81,6 +82,7 @@ namespace GameActivity.Views
         private AggregateGamesChartView _gamesCharts;
         private AggregateGenresChartView _genresCharts;
         private AggregateTagsChartView _tagsCharts;
+        private DependencyPropertyDescriptor _chartTimeShowByWeeksDescriptor;
 
         private List<GameActivities> _periodGameActivitiesCache;
         private readonly object _periodGameActivitiesCacheLock = new object();
@@ -302,9 +304,8 @@ namespace GameActivity.Views
             bool created = false;
             if (PART_AggregateSourcesCharts == null)
             {
-                PART_AggregateSourcesCharts = new AggregateSourcesChartView();
+                PART_AggregateSourcesCharts = CreateAggregateSourcesChartView();
                 PART_AggregateSourcesHost.Content = PART_AggregateSourcesCharts;
-                PART_AggregateSourcesCharts.ConfigureDefaultTooltips(ShowIcon, ModeComplet);
                 created = true;
                 Common.LogDebug("PeriodView: create AggregateSourcesChartView");
             }
@@ -319,6 +320,54 @@ namespace GameActivity.Views
                 GetActivityByDay(YearCurrent, MonthCurrent);
                 PART_AggregateSourcesCharts.MarkLoaded();
             }
+        }
+
+        /// <summary>
+        /// Creates the Sources aggregate chart host and wires day-chart mode persistence.
+        /// </summary>
+        private AggregateSourcesChartView CreateAggregateSourcesChartView()
+        {
+            AggregateSourcesChartView charts = new AggregateSourcesChartView();
+            charts.ConfigureDefaultTooltips(ShowIcon, ModeComplet);
+            charts.DayChartByGameChanged += OnDayChartByGameChanged;
+            bool byGame = PluginDatabase.PluginSettings != null && PluginDatabase.PluginSettings.DayChartByGame;
+            charts.SyncDayChartModeControls(byGame, true, null);
+            return charts;
+        }
+
+        private void OnDayChartByGameChanged(object sender, EventArgs e)
+        {
+            if (PART_AggregateSourcesCharts == null || PluginDatabase.PluginSettings == null)
+            {
+                return;
+            }
+
+            bool byGame = PART_AggregateSourcesCharts.IsDayChartByGameSelected;
+            if (PluginDatabase.PluginSettings.DayChartByGame == byGame)
+            {
+                StartReloadDayChart();
+                return;
+            }
+
+            PluginDatabase.PluginSettings.DayChartByGame = byGame;
+            if (PluginDatabase.PersistSettingsAction == null)
+            {
+                Logger.Warn("PeriodView: DayChartByGame changed but PersistSettingsAction is null — preference not saved");
+            }
+            else
+            {
+                try
+                {
+                    PluginDatabase.PersistSettingsAction.Invoke();
+                    Common.LogDebug($"PeriodView: DayChart mode persisted byGame={byGame}");
+                }
+                catch (Exception ex)
+                {
+                    Common.LogError(ex, false, $"PeriodView: DayChart mode persist failed byGame={byGame}", true, PluginDatabase.PluginName);
+                }
+            }
+
+            StartReloadDayChart();
         }
 
         private void EnsureCustomerTimeMapper()
@@ -443,6 +492,14 @@ namespace GameActivity.Views
                 LabelsRotation = true
             };
             PART_GameActivityChartTime.GameSeriesDataClick += GameSeries_DataClick;
+            _chartTimeShowByWeeksDescriptor = DependencyPropertyDescriptor.FromProperty(
+                PluginChartTime.ShowByWeeksProperty,
+                typeof(PluginChartTime));
+            if (_chartTimeShowByWeeksDescriptor != null)
+            {
+                _chartTimeShowByWeeksDescriptor.AddValueChanged(PART_GameActivityChartTime, OnChartTimeShowByWeeksChanged);
+            }
+
             _ = PART_GameActivityChartTime_Contener.Children.Add(PART_GameActivityChartTime);
 
             PART_GameActivityChartLog = new PluginChartLog
@@ -535,9 +592,8 @@ namespace GameActivity.Views
                         // Sources charts are lazy; create lightly before Cumul layout (avoid NRE on open).
                         if (PART_AggregateSourcesCharts == null && PART_AggregateSourcesHost != null)
                         {
-                            PART_AggregateSourcesCharts = new AggregateSourcesChartView();
+                            PART_AggregateSourcesCharts = CreateAggregateSourcesChartView();
                             PART_AggregateSourcesHost.Content = PART_AggregateSourcesCharts;
-                            PART_AggregateSourcesCharts.ConfigureDefaultTooltips(ShowIcon, ModeComplet);
                             Common.LogDebug("PeriodView: create AggregateSourcesChartView (CumulPlaytimeStore init layout)");
                         }
 
@@ -836,9 +892,8 @@ namespace GameActivity.Views
             {
                 if (PART_AggregateSourcesCharts == null && PART_AggregateSourcesHost != null)
                 {
-                    PART_AggregateSourcesCharts = new AggregateSourcesChartView();
+                    PART_AggregateSourcesCharts = CreateAggregateSourcesChartView();
                     PART_AggregateSourcesHost.Content = PART_AggregateSourcesCharts;
-                    PART_AggregateSourcesCharts.ConfigureDefaultTooltips(ShowIcon, ModeComplet);
                 }
             }
             else
@@ -1431,6 +1486,7 @@ namespace GameActivity.Views
             }
 
             int dayCount = (periodEndDay - periodStartSnapshot).Days + 1;
+            string othersLabel = ResourceProvider.GetString("LOCGameActivityChartOthers");
             Common.LogDebug($"PeriodView: StartReloadDayChart period={periodStartSnapshot:yyyy-MM-dd}..{periodEndDay:yyyy-MM-dd} days={dayCount} v={myVersion}");
 
 #if DEBUG
@@ -1450,6 +1506,8 @@ namespace GameActivity.Views
 
                 string[] activityByDateLabels = new string[dayCount];
                 long[] dayValues = new long[dayCount];
+                Dictionary<string, ulong> totalsByGame = new Dictionary<string, ulong>();
+                Dictionary<string, long[]> valuesByGameDay = new Dictionary<string, long[]>();
 
                 for (int iDay = 0; iDay < dayCount; iDay++)
                 {
@@ -1463,6 +1521,13 @@ namespace GameActivity.Views
                     {
                         return null;
                     }
+
+                    string gameName = listGameActivities[iGame].Name;
+                    if (gameName.IsNullOrEmpty())
+                    {
+                        continue;
+                    }
+
                     List<Activity> activities = listGameActivities[iGame].FilterItems;
                     for (int iActivity = 0; iActivity < activities.Count; iActivity++)
                     {
@@ -1470,6 +1535,7 @@ namespace GameActivity.Views
                         {
                             return null;
                         }
+
                         ulong elapsedSeconds = activities[iActivity].ElapsedSeconds;
                         DateTime sessionDate = Convert.ToDateTime(activities[iActivity].DateSession).ToLocalTime();
                         if (sessionDate < startDate || sessionDate > endDate)
@@ -1478,10 +1544,23 @@ namespace GameActivity.Views
                         }
 
                         int dayIndex = (sessionDate.Date - startDate).Days;
-                        if (dayIndex >= 0 && dayIndex < dayValues.Length)
+                        if (dayIndex < 0 || dayIndex >= dayValues.Length)
                         {
-                            dayValues[dayIndex] = dayValues[dayIndex] + (long)elapsedSeconds;
+                            continue;
                         }
+
+                        long elapsedLong = (long)elapsedSeconds;
+                        dayValues[dayIndex] = dayValues[dayIndex] + elapsedLong;
+
+                        if (!valuesByGameDay.TryGetValue(gameName, out long[] gameDayValues))
+                        {
+                            gameDayValues = new long[dayCount];
+                            valuesByGameDay.Add(gameName, gameDayValues);
+                            totalsByGame.Add(gameName, 0);
+                        }
+
+                        gameDayValues[dayIndex] = gameDayValues[dayIndex] + elapsedLong;
+                        totalsByGame[gameName] = totalsByGame[gameName] + elapsedSeconds;
                     }
                 }
 
@@ -1496,16 +1575,41 @@ namespace GameActivity.Views
                     }
                 }
 
+                List<string> gameNames;
+                long[][] valuesByGame;
+                bool hasOthers;
+                BuildDayChartByGameSeries(
+                    totalsByGame,
+                    valuesByGameDay,
+                    dayCount,
+                    othersLabel,
+                    AggregatePieChartHelper.PieChartTopCount,
+                    out gameNames,
+                    out valuesByGame,
+                    out hasOthers);
+
+                Common.LogDebug($"PeriodView: DayChart compute days={dayCount} nonZero={nonZeroDays} gamesRaw={totalsByGame.Count} gamesSeries={gameNames.Count} hasOthers={hasOthers}");
+
                 return new DayChartData
                 {
                     Labels = activityByDateLabels,
                     Values = dayValues,
                     NonZeroDays = nonZeroDays,
-                    TotalSeconds = totalSeconds
+                    TotalSeconds = totalSeconds,
+                    GameNames = gameNames,
+                    ValuesByGame = valuesByGame,
+                    HasOthers = hasOthers
                 };
             }, token).ContinueWith(t =>
             {
-                if (t.IsCanceled || t.IsFaulted)
+                if (t.IsFaulted)
+                {
+                    Exception ex = t.Exception != null ? t.Exception.GetBaseException() : null;
+                    Common.LogError(ex, false, "PeriodView: DayChart compute failed", true, PluginDatabase.PluginName);
+                    return;
+                }
+
+                if (t.IsCanceled)
                 {
                     return;
                 }
@@ -1539,64 +1643,208 @@ namespace GameActivity.Views
 
                     EnsureCustomerTimeMapper();
 
-                    ChartValues<CustomerForTime> series = new ChartValues<CustomerForTime>();
-                    for (int i = 0; i < data.Values.Length; i++)
-                    {
-                        series.Add(new CustomerForTime
-                        {
-                            Name = data.Labels[i],
-                            Values = data.Values[i]
-                        });
-                    }
+                    bool densePeriod = data.Values.Length > DayChartColumnMaxPoints;
+                    bool wantByGame = PluginDatabase.PluginSettings != null && PluginDatabase.PluginSettings.DayChartByGame;
+                    bool useByGame = wantByGame && !densePeriod
+                        && data.GameNames != null
+                        && data.GameNames.Count > 0
+                        && data.ValuesByGame != null;
 
-                    bool useLineSeries = data.Values.Length > DayChartColumnMaxPoints;
+                    string disabledTooltip = densePeriod
+                        ? ResourceProvider.GetString("LOCGameActivityDayChartByGameDisabledTooltip")
+                        : null;
+                    // Dense periods always show Total selection while the toggle stays disabled.
+                    PART_AggregateSourcesCharts.SyncDayChartModeControls(
+                        densePeriod ? false : wantByGame,
+                        !densePeriod,
+                        disabledTooltip);
+
                     SeriesCollection activityByDaySeries;
-                    if (useLineSeries)
+                    string seriesKind;
+                    if (useByGame)
                     {
-                        // Dense periods (year / multi-month): columns become sub-pixel and look empty.
-                        activityByDaySeries = new SeriesCollection
+                        PART_AggregateSourcesCharts.BindDayGamesTooltip();
+                        activityByDaySeries = new SeriesCollection();
+                        for (int iGame = 0; iGame < data.GameNames.Count; iGame++)
                         {
-                            new LineSeries
+                            string gameName = data.GameNames[iGame];
+                            long[] valuesArr = data.ValuesByGame[iGame];
+                            ChartValues<CustomerForTime> values = new ChartValues<CustomerForTime>();
+                            for (int d = 0; d < data.Labels.Length; d++)
                             {
-                                Title = string.Empty,
-                                Values = series,
-                                Stroke = PluginDatabase.PluginSettings.ChartColors,
-                                Fill = Brushes.Transparent,
-                                StrokeThickness = 2,
-                                PointGeometrySize = 0,
-                                LineSmoothness = 0
+                                long dayValue = (valuesArr != null && d < valuesArr.Length) ? valuesArr[d] : 0;
+                                values.Add(new CustomerForTime
+                                {
+                                    Name = gameName,
+                                    SecondaryName = data.Labels[d],
+                                    Values = dayValue,
+                                    HideIsZero = true
+                                });
                             }
-                        };
+
+                            activityByDaySeries.Add(new StackedColumnSeries
+                            {
+                                Title = gameName,
+                                Values = values,
+                                StackMode = StackMode.Values,
+                                DataLabels = false,
+                                Fill = ChartCategoricalColors.GetStableBrush(gameName)
+                            });
+                        }
+
+                        seriesKind = "StackedByGame";
                     }
                     else
                     {
-                        activityByDaySeries = new SeriesCollection
+                        ChartValues<CustomerForTime> series = new ChartValues<CustomerForTime>();
+                        for (int i = 0; i < data.Values.Length; i++)
                         {
-                            new ColumnSeries
+                            series.Add(new CustomerForTime
                             {
-                                Title = string.Empty,
-                                Values = series,
-                                Fill = PluginDatabase.PluginSettings.ChartColors
-                            }
-                        };
+                                Name = data.Labels[i],
+                                Values = data.Values[i]
+                            });
+                        }
+
+                        PART_AggregateSourcesCharts.BindDayTooltip();
+                        if (densePeriod)
+                        {
+                            // Dense periods (year / multi-month): columns become sub-pixel and look empty.
+                            activityByDaySeries = new SeriesCollection
+                            {
+                                new LineSeries
+                                {
+                                    Title = string.Empty,
+                                    Values = series,
+                                    Stroke = PluginDatabase.PluginSettings.ChartColors,
+                                    Fill = Brushes.Transparent,
+                                    StrokeThickness = 2,
+                                    PointGeometrySize = 0,
+                                    LineSmoothness = 0
+                                }
+                            };
+                            seriesKind = "Line";
+                        }
+                        else
+                        {
+                            activityByDaySeries = new SeriesCollection
+                            {
+                                new ColumnSeries
+                                {
+                                    Title = string.Empty,
+                                    Values = series,
+                                    Fill = PluginDatabase.PluginSettings.ChartColors
+                                }
+                            };
+                            seriesKind = "Column";
+                        }
                     }
 
                     Func<double, string> activityForGameLogFormatter = value => (string)Converter.Convert((ulong)value, null, null, CultureInfo.CurrentCulture);
 
                     PART_AggregateSourcesCharts.ChartByDayY.LabelFormatter = activityForGameLogFormatter;
-                    PART_AggregateSourcesCharts.BindDayTooltip();
                     PART_AggregateSourcesCharts.ChartByDay.Series = activityByDaySeries;
                     PART_AggregateSourcesCharts.ChartByDayY.MinValue = 0;
                     PART_AggregateSourcesCharts.ChartByDayX.Labels = data.Labels;
                     int dayStep = GetChartAxisLabelStep(data.Labels?.Length ?? 0, SourcesTimeAxisMaxLabels);
                     PART_AggregateSourcesCharts.ChartByDayX.Separator = new LiveCharts.Wpf.Separator { Step = dayStep, IsEnabled = true };
-                    Common.LogDebug($"PeriodView: DayChart UI bind days={data.Labels?.Length ?? 0} nonZero={data.NonZeroDays} totalSec={data.TotalSeconds} series={(useLineSeries ? "Line" : "Column")} step={dayStep}");
+                    Common.LogDebug($"PeriodView: DayChart UI bind mode={(useByGame ? "ByGame" : "Total")} days={data.Labels?.Length ?? 0} nonZero={data.NonZeroDays} totalSec={data.TotalSeconds} series={seriesKind} step={dayStep} games={data.GameNames?.Count ?? 0} hasOthers={data.HasOthers} dense={densePeriod}");
                 });
 
 #if DEBUG
-                timer.Stop(string.Format("days={0}, seriesPoints={1}", data.Labels?.Length ?? 0, data.Values?.Length ?? 0));
+                timer.Stop(string.Format("days={0}, seriesPoints={1}, games={2}", data.Labels?.Length ?? 0, data.Values?.Length ?? 0, data.GameNames?.Count ?? 0));
 #endif
             });
+        }
+
+        /// <summary>
+        /// Builds Top N + Others day series from period totals and per-game day arrays (no LiveCharts types).
+        /// </summary>
+        /// <param name="totalsByGame">Period playtime seconds keyed by game name.</param>
+        /// <param name="valuesByGameDay">Per-day seconds keyed by game name.</param>
+        /// <param name="dayCount">Number of day columns.</param>
+        /// <param name="othersLabel">Localized Others label.</param>
+        /// <param name="topN">Max named games to keep.</param>
+        /// <param name="gameNames">Ordered series titles (top then optional Others).</param>
+        /// <param name="valuesByGame">Seconds per series per day; same order as <paramref name="gameNames"/>.</param>
+        /// <param name="hasOthers">True when an Others series is present.</param>
+        private static void BuildDayChartByGameSeries(
+            Dictionary<string, ulong> totalsByGame,
+            Dictionary<string, long[]> valuesByGameDay,
+            int dayCount,
+            string othersLabel,
+            int topN,
+            out List<string> gameNames,
+            out long[][] valuesByGame,
+            out bool hasOthers)
+        {
+            gameNames = new List<string>();
+            valuesByGame = new long[0][];
+            hasOthers = false;
+
+            if (totalsByGame == null || totalsByGame.Count == 0 || dayCount <= 0 || valuesByGameDay == null)
+            {
+                return;
+            }
+
+            List<KeyValuePair<string, ulong>> reduced = AggregatePieChartHelper.ReduceToTopNWithOthers(
+                totalsByGame,
+                topN,
+                othersLabel);
+
+            if (reduced.Count == 0)
+            {
+                return;
+            }
+
+            string othersKey = othersLabel ?? string.Empty;
+            HashSet<string> topNames = new HashSet<string>(StringComparer.Ordinal);
+            for (int i = 0; i < reduced.Count; i++)
+            {
+                string name = reduced[i].Key;
+                if (!string.Equals(name, othersKey, StringComparison.Ordinal))
+                {
+                    topNames.Add(name);
+                }
+            }
+
+            gameNames = new List<string>(reduced.Count);
+            valuesByGame = new long[reduced.Count][];
+            for (int i = 0; i < reduced.Count; i++)
+            {
+                string name = reduced[i].Key;
+                gameNames.Add(name);
+
+                if (string.Equals(name, othersKey, StringComparison.Ordinal))
+                {
+                    long[] othersByDay = new long[dayCount];
+                    foreach (KeyValuePair<string, long[]> gameDays in valuesByGameDay)
+                    {
+                        if (topNames.Contains(gameDays.Key))
+                        {
+                            continue;
+                        }
+
+                        long[] dayArr = gameDays.Value;
+                        int len = Math.Min(dayCount, dayArr.Length);
+                        for (int d = 0; d < len; d++)
+                        {
+                            othersByDay[d] = othersByDay[d] + dayArr[d];
+                        }
+                    }
+
+                    valuesByGame[i] = othersByDay;
+                    hasOthers = true;
+                }
+                else if (valuesByGameDay.TryGetValue(name, out long[] namedDays))
+                {
+                    valuesByGame[i] = namedDays;
+                }
+                else
+                {
+                    valuesByGame[i] = new long[dayCount];
+                }
+            }
         }
 
         /// <summary>
@@ -1626,6 +1874,15 @@ namespace GameActivity.Views
             public long[] Values { get; set; }
             public int NonZeroDays { get; set; }
             public long TotalSeconds { get; set; }
+
+            /// <summary>Top N game names for the period, then optional Others label.</summary>
+            public List<string> GameNames { get; set; }
+
+            /// <summary>Seconds per game per day; same order as <see cref="GameNames"/>.</summary>
+            public long[][] ValuesByGame { get; set; }
+
+            /// <summary>True when an Others series folds remaining games.</summary>
+            public bool HasOthers { get; set; }
         }
 
         private void StartReloadWeekChart()
@@ -2272,8 +2529,34 @@ namespace GameActivity.Views
 
             if (!isNavigation)
             {
-                gameLabel.Content = ResourceProvider.GetString("LOCGameActivityTimeTitle");
+                UpdateGameTimeChartTitle();
             }
+        }
+
+        /// <summary>
+        /// Sets <see cref="gameLabel"/> for the Time chart according to day vs week aggregation.
+        /// </summary>
+        private void UpdateGameTimeChartTitle()
+        {
+            if (gameLabel == null || PART_GameActivityChartTime == null)
+            {
+                return;
+            }
+
+            string key = PART_GameActivityChartTime.ShowByWeeks
+                ? "LOCGameActivityTotalHoursByWeeks"
+                : "LOCGameActivityTimeTitle";
+            gameLabel.Content = ResourceProvider.GetString(key);
+        }
+
+        private void OnChartTimeShowByWeeksChanged(object sender, EventArgs e)
+        {
+            if (!IsGameTime)
+            {
+                return;
+            }
+
+            UpdateGameTimeChartTitle();
         }
 
         /// <summary>

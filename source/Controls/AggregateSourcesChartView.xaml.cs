@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using CommonPluginsControls.Controls;
 using CommonPluginsControls.LiveChartsCommon;
 using CommonPluginsShared;
@@ -22,7 +23,9 @@ namespace GameActivity.Controls
         private static ILogger Logger => LogManager.GetLogger();
 
         private CustomerToolTipForTime _weekCumulToolTip;
+        private CustomerToolTipForMultipleTime _dayGamesToolTip;
         private bool _totalSourceIconRowVisible;
+        private bool _dayChartModeSyncing;
 
         /// <summary>True after the first successful <see cref="MarkLoaded"/> (lazy entry).</summary>
         public bool HasBeenLoaded { get; private set; }
@@ -71,6 +74,15 @@ namespace GameActivity.Controls
 
         /// <summary>Day chart title.</summary>
         public TextBlock DayLabel => PART_DayLabel;
+
+        /// <summary>Raised when the user switches Total / By game on the day chart.</summary>
+        public event EventHandler DayChartByGameChanged;
+
+        /// <summary>True when the By game toggle is selected.</summary>
+        public bool IsDayChartByGameSelected
+        {
+            get { return PART_DayChartByGame != null && PART_DayChartByGame.IsChecked == true; }
+        }
 
         /// <summary>Day chart card.</summary>
         public Border HoursByDayCard => PART_HoursByDayCard;
@@ -345,6 +357,93 @@ namespace GameActivity.Controls
             PART_ChartByDay_ToolTip.ShowLabel = true;
             PART_ChartByDay_ToolTip.Mode = TextBlockWithIconMode.TextOnly;
             PART_ChartByDay.DataTooltip = PART_ChartByDay_ToolTip;
+        }
+
+        /// <summary>
+        /// Day chart by game: multi-series tooltip (game name + playtime; zero slices hidden).
+        /// </summary>
+        public void BindDayGamesTooltip()
+        {
+            if (_dayGamesToolTip == null)
+            {
+                _dayGamesToolTip = new CustomerToolTipForMultipleTime();
+            }
+
+            _dayGamesToolTip.ShowIcon = false;
+            _dayGamesToolTip.ShowTitle = true;
+            _dayGamesToolTip.ShowWeekPeriode = false;
+            _dayGamesToolTip.Mode = TextBlockWithIconMode.TextOnly;
+            _dayGamesToolTip.DatesPeriodes = new List<WeekStartEnd>();
+            PART_ChartByDay.DataTooltip = _dayGamesToolTip;
+        }
+
+        /// <summary>
+        /// Syncs Total / By game toggles and enablement (dense periods disable By game).
+        /// </summary>
+        /// <param name="byGame">True to select By game; false selects Total.</param>
+        /// <param name="canUseByGame">False disables the toggle panel (dense period).</param>
+        /// <param name="disabledTooltip">Tooltip when <paramref name="canUseByGame"/> is false; may be null.</param>
+        public void SyncDayChartModeControls(bool byGame, bool canUseByGame, string disabledTooltip)
+        {
+            if (PART_DayChartModePanel == null || PART_DayChartTotal == null || PART_DayChartByGame == null)
+            {
+                return;
+            }
+
+            _dayChartModeSyncing = true;
+            try
+            {
+                PART_DayChartTotal.IsChecked = !byGame;
+                PART_DayChartByGame.IsChecked = byGame;
+                PART_DayChartModePanel.IsEnabled = canUseByGame;
+                string tip = canUseByGame ? null : disabledTooltip;
+                PART_DayChartModePanel.ToolTip = tip;
+                PART_DayChartTotal.ToolTip = tip;
+                PART_DayChartByGame.ToolTip = tip;
+            }
+            finally
+            {
+                _dayChartModeSyncing = false;
+            }
+        }
+
+        private void DayChartModeToggle_Click(object sender, RoutedEventArgs e)
+        {
+            if (_dayChartModeSyncing || PART_DayChartTotal == null || PART_DayChartByGame == null)
+            {
+                return;
+            }
+
+            ToggleButton clicked = sender as ToggleButton;
+            if (clicked == null)
+            {
+                return;
+            }
+
+            _dayChartModeSyncing = true;
+            try
+            {
+                if (clicked == PART_DayChartByGame)
+                {
+                    PART_DayChartByGame.IsChecked = true;
+                    PART_DayChartTotal.IsChecked = false;
+                }
+                else
+                {
+                    PART_DayChartTotal.IsChecked = true;
+                    PART_DayChartByGame.IsChecked = false;
+                }
+            }
+            finally
+            {
+                _dayChartModeSyncing = false;
+            }
+
+            EventHandler handler = DayChartByGameChanged;
+            if (handler != null)
+            {
+                handler(this, EventArgs.Empty);
+            }
         }
 
         /// <summary>

@@ -311,6 +311,12 @@ namespace GameActivity
         public SolidColorBrush ChartColors { get; set; } =
             (SolidColorBrush)BrushCache.FromHex("#2195f2");
 
+        /// <summary>
+        /// Sources day chart mode: false = single Total series; true = stacked by game (Top N + Others).
+        /// Dense periods (&gt; 62 days) always render Total regardless of this value.
+        /// </summary>
+        public bool DayChartByGame { get; set; } = false;
+
         #endregion
 
         #region Session Management
@@ -763,7 +769,7 @@ namespace GameActivity
     /// and orchestrates store-colour initialisation.
     /// </summary>
     public class GameActivitySettingsViewModel : PluginSettingsViewModel, IPluginSettingsViewModel
-	{ 
+	{
         private readonly GameActivity _plugin;
 
         private GameActivitySettings _editingClone;
