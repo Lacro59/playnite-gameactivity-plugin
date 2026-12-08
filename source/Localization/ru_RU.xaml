@@ -144,6 +144,12 @@
     <!-- ==================== Settings ==================== -->
 
     <!-- Settings shell / Monitoring nav -->
+    <sys:String x:Key="LOCGameActivitySettingsDisplayTab">Display</sys:String>
+    <sys:String x:Key="LOCGameActivityChartColor">Chart color</sys:String>
+    <sys:String x:Key="LOCGameActivityChartColorReset">Reset chart color to default</sys:String>
+    <sys:String x:Key="LOCGameActivitySettingsChartOptionsHelp">Controls how charts group recent sessions and fold small day-chart slices into Others.</sys:String>
+    <sys:String x:Key="LOCGameActivitySettingsStoreColorsHeader">Source and platform colors</sys:String>
+    <sys:String x:Key="LOCGameActivitySettingsStoreColorsDisabledHelp">Disabled while Combine playtime across different libraries is enabled (General). Turn that option off to edit source and platform colors and icons.</sys:String>
     <sys:String x:Key="LOCGameActivityMonitoringTab">Мониторинг</sys:String>
     <sys:String x:Key="LOCGameActivitySettingsNavLogging">Логирование сессии</sys:String>
     <sys:String x:Key="LOCGameActivitySettingsNavThresholds">Пороговые значения</sys:String>
@@ -151,6 +157,7 @@
     <sys:String x:Key="LOCGameActivitySettingsNavAlarm">Внутриигровой сигнал</sys:String>
     <sys:String x:Key="LOCGameActivitySettingsNavDisplayNavigation">Заголовок окна и боковая панель</sys:String>
     <sys:String x:Key="LOCGameActivitySettingsNavDisplayControls">Управление</sys:String>
+    <sys:String x:Key="LOCGameActivitySettingsChartOptionsHeader">Chart options</sys:String>
     <sys:String x:Key="LOCGameActivitySettingsThresholdsHelp">Эти пороговые значения являются общими для графиков, предупреждений в конце сеанса и внутри игрового сигнала. Установите значение на 0, чтобы отключить этот индикатор.</sys:String>
     <sys:String x:Key="LOCGameActivitySettingsWarningsUsesThresholds">Использует пороговые значения, заданные в меню «Мониторинг» → «Пороговые значения».</sys:String>
     <sys:String x:Key="LOCGameActivitySettingsAlarmUsesThresholds">Использует пороговые значения, определенные в разделе &quot;Мониторинг&quot; -&gt; &quot;Пороговые значения&quot;. Аппаратные провайдеры могут быть настроены когда сигнал включен (даже если запись сеанса выключена).</sys:String>
@@ -343,6 +350,7 @@
     <!-- =================== PluginChartLog ==================== -->
 
     <!-- Sensor short labels (filter bar checkboxes) -->
+    <sys:String x:Key="LOCGameActivityLabelOs">OS</sys:String>
     <sys:String x:Key="LOCGameActivityLabelCpu">ЦП</sys:String>
     <sys:String x:Key="LOCGameActivityLabelGpu">ГП</sys:String>
     <sys:String x:Key="LOCGameActivityLabelRam">ОЗУ</sys:String>
