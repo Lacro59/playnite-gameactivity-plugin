@@ -288,6 +288,10 @@ Playnite のクラッシュ後に作成された可能性があります。
     <sys:String x:Key="LOCGameActivityTime">時間</sys:String>
     <sys:String x:Key="LOCGameActivityLog">ログ</sys:String>
     <sys:String x:Key="LOCGameActivityTimeTitle">日ごとの合計時間</sys:String>
+    <sys:String x:Key="LOCGameActivityDayChartTotal">Total</sys:String>
+    <sys:String x:Key="LOCGameActivityDayChartByGame">By game</sys:String>
+    <sys:String x:Key="LOCGameActivityDayChartByGameDisabledTooltip">By-game stacking is only available for periods of 62 days or less.</sys:String>
+    <sys:String x:Key="LOCGameActivityDayChartOthersMinPercent">Day chart — fold games under this % of period playtime into Others (only when more than 10 games; then Top 10)</sys:String>
     <sys:String x:Key="LOCGameActivityLogTitle">最後のセッションの詳細</sys:String>
     <sys:String x:Key="LOCGameActivityLogTitleDate">セッションの詳細</sys:String>
     <sys:String x:Key="LOCGameActivityLvGamesLastActivity">最後のセッション</sys:String>
