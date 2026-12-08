@@ -142,6 +142,12 @@ Klicken Sie für weitere Informationen.</sys:String>
     <!-- ==================== Settings ==================== -->
 
     <!-- Settings shell / Monitoring nav -->
+    <sys:String x:Key="LOCGameActivitySettingsDisplayTab">Display</sys:String>
+    <sys:String x:Key="LOCGameActivityChartColor">Chart color</sys:String>
+    <sys:String x:Key="LOCGameActivityChartColorReset">Reset chart color to default</sys:String>
+    <sys:String x:Key="LOCGameActivitySettingsChartOptionsHelp">Controls how charts group recent sessions and fold small day-chart slices into Others.</sys:String>
+    <sys:String x:Key="LOCGameActivitySettingsStoreColorsHeader">Source and platform colors</sys:String>
+    <sys:String x:Key="LOCGameActivitySettingsStoreColorsDisabledHelp">Disabled while Combine playtime across different libraries is enabled (General). Turn that option off to edit source and platform colors and icons.</sys:String>
     <sys:String x:Key="LOCGameActivityMonitoringTab">Überwachung</sys:String>
     <sys:String x:Key="LOCGameActivitySettingsNavLogging">Sitzungsprotokollierung</sys:String>
     <sys:String x:Key="LOCGameActivitySettingsNavThresholds">Schwellenwerte</sys:String>
@@ -149,6 +155,7 @@ Klicken Sie für weitere Informationen.</sys:String>
     <sys:String x:Key="LOCGameActivitySettingsNavAlarm">In-Game-Alarm</sys:String>
     <sys:String x:Key="LOCGameActivitySettingsNavDisplayNavigation">Titelleiste und Seitenleiste</sys:String>
     <sys:String x:Key="LOCGameActivitySettingsNavDisplayControls">Steuerelemente</sys:String>
+    <sys:String x:Key="LOCGameActivitySettingsChartOptionsHeader">Chart options</sys:String>
     <sys:String x:Key="LOCGameActivitySettingsThresholdsHelp">Diese Schwellenwerte werden von denm Diagrammen, Sitzungsendwarnungen und dem In-Game-Alarm verwendet. Setzen Sie einen Wert auf 0, um diese zu deaktivieren.</sys:String>
     <sys:String x:Key="LOCGameActivitySettingsWarningsUsesThresholds">Verwendet die Schwellenwerte definiert unter Überwachung → Schwellenwerte</sys:String>
     <sys:String x:Key="LOCGameActivitySettingsAlarmUsesThresholds">Verwendet die Schwellenwerte definiert unter Überwachung → Schwellenwerte. Hardwareanbieter können dann konfiguriert werden, wenn der Alarm aktiviert ist (auch wenn die Sitzungsprotokollierung deaktiviert ist).</sys:String>
@@ -341,6 +348,7 @@ Use when several devices share the same Sensor ID (e.g. multiple GPUs). Decimal 
     <!-- =================== PluginChartLog ==================== -->
 
     <!-- Sensor short labels (filter bar checkboxes) -->
+    <sys:String x:Key="LOCGameActivityLabelOs">OS</sys:String>
     <sys:String x:Key="LOCGameActivityLabelCpu">CPU (Prozessor)</sys:String>
     <sys:String x:Key="LOCGameActivityLabelGpu">GPU (Grafikprozessor)</sys:String>
     <sys:String x:Key="LOCGameActivityLabelRam">Arbeitsspeicher</sys:String>
