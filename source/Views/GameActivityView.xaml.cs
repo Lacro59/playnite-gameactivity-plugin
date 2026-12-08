@@ -1487,7 +1487,13 @@ namespace GameActivity.Views
 
             int dayCount = (periodEndDay - periodStartSnapshot).Days + 1;
             string othersLabel = ResourceProvider.GetString("LOCGameActivityChartOthers");
-            Common.LogDebug($"PeriodView: StartReloadDayChart period={periodStartSnapshot:yyyy-MM-dd}..{periodEndDay:yyyy-MM-dd} days={dayCount} v={myVersion}");
+            int othersMinPercent = 5;
+            if (PluginDatabase.PluginSettings != null)
+            {
+                othersMinPercent = PluginDatabase.PluginSettings.DayChartOthersMinPercent;
+            }
+
+            Common.LogDebug($"PeriodView: StartReloadDayChart period={periodStartSnapshot:yyyy-MM-dd}..{periodEndDay:yyyy-MM-dd} days={dayCount} othersMinPercent={othersMinPercent} v={myVersion}");
 
 #if DEBUG
             DebugTimer timer = new DebugTimer(string.Format("GameActivityView.GetActivityByDay({0:d}-{1:d})", periodStartSnapshot, periodEndDay));
@@ -1584,11 +1590,12 @@ namespace GameActivity.Views
                     dayCount,
                     othersLabel,
                     AggregatePieChartHelper.PieChartTopCount,
+                    othersMinPercent,
                     out gameNames,
                     out valuesByGame,
                     out hasOthers);
 
-                Common.LogDebug($"PeriodView: DayChart compute days={dayCount} nonZero={nonZeroDays} gamesRaw={totalsByGame.Count} gamesSeries={gameNames.Count} hasOthers={hasOthers}");
+                Common.LogDebug($"PeriodView: DayChart compute days={dayCount} nonZero={nonZeroDays} gamesRaw={totalsByGame.Count} gamesSeries={gameNames.Count} hasOthers={hasOthers} othersMinPercent={othersMinPercent}");
 
                 return new DayChartData
                 {
@@ -1774,6 +1781,7 @@ namespace GameActivity.Views
             int dayCount,
             string othersLabel,
             int topN,
+            int minPercent,
             out List<string> gameNames,
             out long[][] valuesByGame,
             out bool hasOthers)
@@ -1787,9 +1795,10 @@ namespace GameActivity.Views
                 return;
             }
 
-            List<KeyValuePair<string, ulong>> reduced = AggregatePieChartHelper.ReduceToTopNWithOthers(
+            List<KeyValuePair<string, ulong>> reduced = AggregatePieChartHelper.ReduceWithMinPercentThenTopN(
                 totalsByGame,
                 topN,
+                minPercent,
                 othersLabel);
 
             if (reduced.Count == 0)

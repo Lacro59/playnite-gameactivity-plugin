@@ -69,6 +69,8 @@
                                 <RowDefinition Height="auto" />
                                 <RowDefinition Height="15" />
                                 <RowDefinition Height="auto" />
+                                <RowDefinition Height="15" />
+                                <RowDefinition Height="auto" />
                             </Grid.RowDefinitions>
 
                             <CheckBox IsChecked="{Binding Settings.IgnoreSession}" Name="PART_IgnoreSession"
@@ -114,6 +116,20 @@
                                     ToolTip="{Binding RelativeSource={RelativeSource Self}, Path=Value}"
                                     Name="PART_SliderRecentActivityWeek" />
                             <Label Grid.Row="6" Grid.Column="3" Content="{Binding ElementName=PART_SliderRecentActivityWeek, Path=Value}" HorizontalAlignment="Center" />
+
+                            <Label Content="{DynamicResource LOCGameActivityDayChartOthersMinPercent}"
+                                   Grid.Row="8" Grid.Column="0"
+                                   ToolTip="{DynamicResource LOCGameActivityDayChartOthersMinPercent}" />
+                            <Slider Minimum="0" Maximum="50" Value="{Binding Settings.DayChartOthersMinPercent, FallbackValue=5}"
+                                    Grid.Row="8" Grid.Column="1" Margin="20,0,0,0"
+                                    VerticalAlignment="Center"
+                                    IsSnapToTickEnabled="True" TickFrequency="1" AutoToolTipPlacement="TopLeft"
+                                    ToolTip="{Binding RelativeSource={RelativeSource Self}, Path=Value}"
+                                    Name="PART_SliderDayChartOthersMinPercent" />
+                            <Label Grid.Row="8" Grid.Column="3"
+                                   Content="{Binding ElementName=PART_SliderDayChartOthersMinPercent, Path=Value}"
+                                   ContentStringFormat="{}{0} %"
+                                   HorizontalAlignment="Center" />
                         </Grid>
                     </DockPanel>
                 </ScrollViewer>

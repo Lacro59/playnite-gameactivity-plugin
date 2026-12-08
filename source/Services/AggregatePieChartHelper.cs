@@ -35,9 +35,33 @@ namespace GameActivity.Services
             int topN,
             string othersLabel)
         {
+            return ReduceWithMinPercentThenTopN(source, topN, 0, othersLabel);
+        }
+
+        /// <summary>
+        /// When more than <paramref name="topN"/> entries: fold values under <paramref name="minPercent"/>
+        /// of the total into Others, then keep at most <paramref name="topN"/> named entries.
+        /// When count ≤ <paramref name="topN"/>, returns all entries (no Others).
+        /// </summary>
+        /// <param name="source">Playtime seconds keyed by display name.</param>
+        /// <param name="topN">Max named entries after the percent filter (typically 10).</param>
+        /// <param name="minPercent">0–100; 0 skips the percent filter (Top N only when count &gt; topN).</param>
+        /// <param name="othersLabel">Localized Others label.</param>
+        /// <returns>Ordered pairs (named then optional Others); empty when <paramref name="source"/> is null or empty.</returns>
+        public static List<KeyValuePair<string, ulong>> ReduceWithMinPercentThenTopN(
+            Dictionary<string, ulong> source,
+            int topN,
+            int minPercent,
+            string othersLabel)
+        {
             if (source == null || source.Count == 0)
             {
                 return new List<KeyValuePair<string, ulong>>();
+            }
+
+            if (topN < 1)
+            {
+                topN = 1;
             }
 
             List<KeyValuePair<string, ulong>> ordered = source
@@ -49,16 +73,61 @@ namespace GameActivity.Services
                 return ordered;
             }
 
-            List<KeyValuePair<string, ulong>> result = new List<KeyValuePair<string, ulong>>(topN + 1);
-            for (int i = 0; i < topN; i++)
+            ulong total = 0;
+            for (int i = 0; i < ordered.Count; i++)
             {
-                result.Add(ordered[i]);
+                total += ordered[i].Value;
             }
 
-            ulong othersTotal = 0;
-            for (int i = topN; i < ordered.Count; i++)
+            int pct = minPercent;
+            if (pct < 0)
             {
-                othersTotal += ordered[i].Value;
+                pct = 0;
+            }
+            else if (pct > 100)
+            {
+                pct = 100;
+            }
+
+            List<KeyValuePair<string, ulong>> candidates = ordered;
+            ulong othersTotal = 0;
+
+            if (pct > 0 && total > 0)
+            {
+                ulong pctU = (ulong)pct;
+                candidates = new List<KeyValuePair<string, ulong>>(ordered.Count);
+                for (int i = 0; i < ordered.Count; i++)
+                {
+                    KeyValuePair<string, ulong> kv = ordered[i];
+                    // value/total < pct/100  ⇔  value * 100 < total * pct
+                    if (kv.Value * 100UL < total * pctU)
+                    {
+                        othersTotal += kv.Value;
+                    }
+                    else
+                    {
+                        candidates.Add(kv);
+                    }
+                }
+
+                // Avoid an empty named set (all under threshold): fall back to full ordered list.
+                if (candidates.Count == 0)
+                {
+                    candidates = ordered;
+                    othersTotal = 0;
+                }
+            }
+
+            List<KeyValuePair<string, ulong>> result = new List<KeyValuePair<string, ulong>>(topN + 1);
+            int namedCount = Math.Min(topN, candidates.Count);
+            for (int i = 0; i < namedCount; i++)
+            {
+                result.Add(candidates[i]);
+            }
+
+            for (int i = namedCount; i < candidates.Count; i++)
+            {
+                othersTotal += candidates[i].Value;
             }
 
             if (othersTotal > 0)

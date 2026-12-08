@@ -317,6 +317,13 @@ namespace GameActivity
         /// </summary>
         public bool DayChartByGame { get; set; } = false;
 
+        /// <summary>
+        /// Day chart by-game: minimum share of period playtime (0–100 %) to keep a named series.
+        /// Applied only when more than 10 games; remaining named series are still capped at Top 10.
+        /// 0 disables the percent filter (Top 10 only).
+        /// </summary>
+        public int DayChartOthersMinPercent { get; set; } = 5;
+
         #endregion
 
         #region Session Management
