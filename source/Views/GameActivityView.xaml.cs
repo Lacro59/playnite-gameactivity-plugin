@@ -1358,10 +1358,20 @@ namespace GameActivity.Views
 
                     totalChart.Series = chartSeries;
 
+                    bool hasNoDataTotal = result.items == null || result.items.Count == 0;
+                    if (useSourcesCharts)
+                    {
+                        PART_AggregateSourcesCharts.HasNoDataTotal = hasNoDataTotal;
+                    }
+                    else
+                    {
+                        monoCharts.HasNoData = hasNoDataTotal;
+                    }
+
                     if (useSourcesCharts)
                     {
                         PART_AggregateSourcesCharts.BindTotalTooltip(ShowIcon, ModeComplet);
-                        if (result.showSourcesPie && result.showTotalHoursChart && result.pieItems != null)
+                        if (result.showSourcesPie && result.showTotalHoursChart && result.pieItems != null && !hasNoDataTotal)
                         {
                             if (brushMap == null)
                             {
@@ -1394,7 +1404,7 @@ namespace GameActivity.Views
                     else
                     {
                         monoCharts.BindChartTooltip();
-                        if (result.showMonoPie && result.pieItems != null)
+                        if (!hasNoDataTotal && result.showMonoPie && result.pieItems != null)
                         {
                             monoCharts.SetPieVisible(true);
                             if (brushMap == null)
@@ -1424,7 +1434,7 @@ namespace GameActivity.Views
                     int axisStep = GetChartAxisLabelStep(result.labels?.Length ?? 0, SourcesTimeAxisMaxLabels);
                     totalAxisX.Separator = new LiveCharts.Wpf.Separator { Step = axisStep, IsEnabled = true };
 
-                    if (useSourcesCharts && result.showTotalHoursChart && !result.adjustGridDay)
+                    if (useSourcesCharts && result.showTotalHoursChart && !result.adjustGridDay && !hasNoDataTotal)
                     {
                         // Image row under columns when launcher icons are on; axis labels stay names when off.
                         bool showSourceIconRow = ShowIcon;
@@ -1441,7 +1451,7 @@ namespace GameActivity.Views
                         totalAxisX.ShowLabels = true;
                     }
 
-                    Common.LogDebug($"PeriodView: MonthChart UI bind mode={kindSnapshot} host={(useSourcesCharts ? "Sources" : "Mono")} tooltip icon={result.showTooltipIcon} label={result.showTooltipLabel} mode={result.tooltipMode} series={result.items.Count} step={axisStep} adjustGridDay={result.adjustGridDay}");
+                    Common.LogDebug($"PeriodView: MonthChart UI bind mode={kindSnapshot} host={(useSourcesCharts ? "Sources" : "Mono")} tooltip icon={result.showTooltipIcon} label={result.showTooltipLabel} mode={result.tooltipMode} series={result.items.Count} step={axisStep} adjustGridDay={result.adjustGridDay} hasNoData={hasNoDataTotal}");
 
 #if DEBUG
                     uiTimer.Stop();
@@ -1755,7 +1765,8 @@ namespace GameActivity.Views
                     PART_AggregateSourcesCharts.ChartByDayX.Labels = data.Labels;
                     int dayStep = GetChartAxisLabelStep(data.Labels?.Length ?? 0, SourcesTimeAxisMaxLabels);
                     PART_AggregateSourcesCharts.ChartByDayX.Separator = new LiveCharts.Wpf.Separator { Step = dayStep, IsEnabled = true };
-                    Common.LogDebug($"PeriodView: DayChart UI bind mode={(useByGame ? "ByGame" : "Total")} days={data.Labels?.Length ?? 0} nonZero={data.NonZeroDays} totalSec={data.TotalSeconds} series={seriesKind} step={dayStep} games={data.GameNames?.Count ?? 0} hasOthers={data.HasOthers} dense={densePeriod}");
+                    PART_AggregateSourcesCharts.HasNoDataDay = data.TotalSeconds == 0;
+                    Common.LogDebug($"PeriodView: DayChart UI bind mode={(useByGame ? "ByGame" : "Total")} days={data.Labels?.Length ?? 0} nonZero={data.NonZeroDays} totalSec={data.TotalSeconds} series={seriesKind} step={dayStep} games={data.GameNames?.Count ?? 0} hasOthers={data.HasOthers} dense={densePeriod} hasNoData={PART_AggregateSourcesCharts.HasNoDataDay}");
                 });
 
 #if DEBUG
@@ -2232,7 +2243,8 @@ namespace GameActivity.Views
                         PART_AggregateSourcesCharts.ChartByWeek.Series = activityByWeekSeries;
                     }
 
-                    Common.LogDebug($"PeriodView: WeekChart UI bind weeks={data.WeekLabels?.Length ?? 0} sources={data.SourceNames?.Count ?? 0} step={weekStep}");
+                    PART_AggregateSourcesCharts.HasNoDataWeek = data.SourceNames == null || data.SourceNames.Count == 0;
+                    Common.LogDebug($"PeriodView: WeekChart UI bind weeks={data.WeekLabels?.Length ?? 0} sources={data.SourceNames?.Count ?? 0} step={weekStep} hasNoData={PART_AggregateSourcesCharts.HasNoDataWeek}");
 
 #if DEBUG
                     uiTimer.Stop();

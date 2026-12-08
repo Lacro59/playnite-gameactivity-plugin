@@ -371,6 +371,7 @@ namespace GameActivity.Controls
 
             ControlDataContext.PageSize = effectivePageSize;
             ControlDataContext.AxisLimit = AxisLimit;
+            ControlDataContext.HasNoData = false;
 
             if (PART_NavBar != null)
             {
@@ -677,6 +678,7 @@ namespace GameActivity.Controls
             {
                 if (gameActivities?.FilterItems == null)
                 {
+                    ControlDataContext.HasNoData = true;
                     Common.LogDebug("[ChartTime][render-day] skipped reason=no-filter-items");
                     return;
                 }
@@ -687,6 +689,7 @@ namespace GameActivity.Controls
                 List<Activity> activities = ApplyPeriodFilter(Serialization.GetClone(gameActivities.FilterItems));
                 if (activities == null || activities.Count == 0)
                 {
+                    ControlDataContext.HasNoData = true;
                     PART_ChartTimeActivity.Series = null;
                     PART_ChartTimeActivityLabelsX.Labels = null;
                     _totalDataPoints = 0;
@@ -891,6 +894,7 @@ namespace GameActivity.Controls
                 PART_ChartTimeActivityLabelsY.MinValue = 0;
                 PART_ChartTimeActivity.Series = activityForGameSeries;
                 PART_ChartTimeActivityLabelsX.Labels = listDate;
+                ControlDataContext.HasNoData = false;
 
                 UpdateNavBarBounds();
 
@@ -919,11 +923,13 @@ namespace GameActivity.Controls
                 List<Activity> activities = ApplyPeriodFilter(Serialization.GetClone(gameActivities.FilterItems));
                 if (activities == null || activities.Count == 0)
                 {
+                    ControlDataContext.HasNoData = true;
                     PART_ChartTimeActivity.Series = null;
                     PART_ChartTimeActivityLabelsX.Labels = null;
                     _totalDataPoints = 0;
                     _lastWindowSize = 0;
                     UpdateNavBarBounds();
+                    Common.LogDebug("[ChartTime][render-week] weeks=0 series=0 hasNoData=true");
                     return;
                 }
 
@@ -1042,6 +1048,7 @@ namespace GameActivity.Controls
                 PART_ChartTimeActivityLabelsY.MinValue = 0;
                 PART_ChartTimeActivity.Series = activityForGameSeries;
                 PART_ChartTimeActivityLabelsX.Labels = labels;
+                ControlDataContext.HasNoData = false;
 
                 // Update Nav Bar UI
                 UpdateNavBarBounds();
@@ -1278,6 +1285,18 @@ namespace GameActivity.Controls
         {
             get => _axisLimit;
             set => SetValue(ref _axisLimit, value);
+        }
+
+        private bool _hasNoData;
+
+        /// <summary>
+        /// Indicates whether the current selection has any session data to render.
+        /// Used by XAML to display an empty-state message over the chart area.
+        /// </summary>
+        public bool HasNoData
+        {
+            get => _hasNoData;
+            set => SetValue(ref _hasNoData, value);
         }
     }
 }

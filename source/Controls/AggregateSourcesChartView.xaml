@@ -13,6 +13,7 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="/GameActivity;component/Resources/ChartAxisStyles.xaml" />
             </ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
             <!-- Text toggle: NavToggleButton is 32×32 for icons; override Width for labels. -->
             <Style x:Key="DayChartModeToggleButton" TargetType="ToggleButton"
                    BasedOn="{StaticResource NavToggleButton}">
@@ -57,6 +58,16 @@
                            Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" />
 
                 <Grid Grid.Row="1" Grid.Column="0">
+                    <Grid.Style>
+                        <Style TargetType="{x:Type Grid}">
+                            <Setter Property="Visibility" Value="Visible" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding HasNoDataTotal, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Grid.Style>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="*" />
                         <RowDefinition Height="Auto" />
@@ -102,10 +113,29 @@
                               DisableAnimations="True" AnimationsSpeed="10"
                               Margin="8,0,0,0"
                               FontFamily="{DynamicResource CommonFont}">
+                    <lvc:PieChart.Style>
+                        <Style TargetType="{x:Type lvc:PieChart}">
+                            <Setter Property="Visibility" Value="Visible" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding HasNoDataTotal, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </lvc:PieChart.Style>
                     <lvc:PieChart.DataTooltip>
                         <livechartscommon:CustomerToolTipForTime x:Name="PART_ChartTotalPie_ToolTip" />
                     </lvc:PieChart.DataTooltip>
                 </lvc:PieChart>
+
+                <TextBlock Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
+                           Text="{DynamicResource LOCCommonNoDataAvailable}"
+                           Style="{DynamicResource BaseTextBlockStyle}"
+                           Foreground="{DynamicResource TextBrushDarker}"
+                           FontStyle="Italic"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           Visibility="{Binding HasNoDataTotal, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BooleanToVisibilityConverter}}" />
             </Grid>
         </Border>
 
@@ -125,6 +155,16 @@
                 <lvc:CartesianChart x:Name="PART_ChartByDay" LegendLocation="None" Grid.Row="1"
                                     DisableAnimations="True" AnimationsSpeed="10"
                                     FontSize="{DynamicResource FontSize}" FontFamily="{DynamicResource CommonFont}">
+                    <lvc:CartesianChart.Style>
+                        <Style TargetType="{x:Type lvc:CartesianChart}">
+                            <Setter Property="Visibility" Value="Visible" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding HasNoDataDay, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </lvc:CartesianChart.Style>
                     <lvc:CartesianChart.DataTooltip>
                         <livechartscommon:CustomerToolTipForTime x:Name="PART_ChartByDay_ToolTip" />
                     </lvc:CartesianChart.DataTooltip>
@@ -148,10 +188,29 @@
                     </lvc:CartesianChart.AxisY>
                 </lvc:CartesianChart>
 
+                <TextBlock Grid.Row="1"
+                           Text="{DynamicResource LOCCommonNoDataAvailable}"
+                           Style="{DynamicResource BaseTextBlockStyle}"
+                           Foreground="{DynamicResource TextBrushDarker}"
+                           FontStyle="Italic"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           Visibility="{Binding HasNoDataDay, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BooleanToVisibilityConverter}}" />
+
                 <StackPanel x:Name="PART_DayChartModePanel" Grid.Row="2"
                             Orientation="Horizontal"
                             HorizontalAlignment="Center"
                             Margin="0,4,0,0">
+                    <StackPanel.Style>
+                        <Style TargetType="{x:Type StackPanel}">
+                            <Setter Property="Visibility" Value="Visible" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding HasNoDataDay, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
                     <ToggleButton x:Name="PART_DayChartTotal"
                                   Content="{DynamicResource LOCGameActivityDayChartTotal}"
                                   Style="{StaticResource DayChartModeToggleButton}"
@@ -182,6 +241,16 @@
                 <lvc:CartesianChart x:Name="PART_ChartByWeek" LegendLocation="None" Grid.Row="1"
                                     DisableAnimations="True" AnimationsSpeed="10"
                                     FontSize="{DynamicResource FontSize}" FontFamily="{DynamicResource CommonFont}">
+                    <lvc:CartesianChart.Style>
+                        <Style TargetType="{x:Type lvc:CartesianChart}">
+                            <Setter Property="Visibility" Value="Visible" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding HasNoDataWeek, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </lvc:CartesianChart.Style>
                     <lvc:CartesianChart.DataTooltip>
                         <livechartscommon:CustomerToolTipForMultipleTime x:Name="PART_ChartByWeek_ToolTip" />
                     </lvc:CartesianChart.DataTooltip>
@@ -204,6 +273,15 @@
                         </lvc:Axis>
                     </lvc:CartesianChart.AxisY>
                 </lvc:CartesianChart>
+
+                <TextBlock Grid.Row="1"
+                           Text="{DynamicResource LOCCommonNoDataAvailable}"
+                           Style="{DynamicResource BaseTextBlockStyle}"
+                           Foreground="{DynamicResource TextBrushDarker}"
+                           FontStyle="Italic"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           Visibility="{Binding HasNoDataWeek, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BooleanToVisibilityConverter}}" />
             </Grid>
         </Border>
     </Grid>

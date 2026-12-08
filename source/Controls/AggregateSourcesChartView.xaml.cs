@@ -22,10 +22,58 @@ namespace GameActivity.Controls
     {
         private static ILogger Logger => LogManager.GetLogger();
 
+        /// <summary>Dependency property for <see cref="HasNoDataTotal"/>.</summary>
+        public static readonly DependencyProperty HasNoDataTotalProperty = DependencyProperty.Register(
+            nameof(HasNoDataTotal),
+            typeof(bool),
+            typeof(AggregateSourcesChartView),
+            new PropertyMetadata(false));
+
+        /// <summary>Dependency property for <see cref="HasNoDataDay"/>.</summary>
+        public static readonly DependencyProperty HasNoDataDayProperty = DependencyProperty.Register(
+            nameof(HasNoDataDay),
+            typeof(bool),
+            typeof(AggregateSourcesChartView),
+            new PropertyMetadata(false));
+
+        /// <summary>Dependency property for <see cref="HasNoDataWeek"/>.</summary>
+        public static readonly DependencyProperty HasNoDataWeekProperty = DependencyProperty.Register(
+            nameof(HasNoDataWeek),
+            typeof(bool),
+            typeof(AggregateSourcesChartView),
+            new PropertyMetadata(false));
+
         private CustomerToolTipForTime _weekCumulToolTip;
         private CustomerToolTipForMultipleTime _dayGamesToolTip;
         private bool _totalSourceIconRowVisible;
         private bool _dayChartModeSyncing;
+
+        /// <summary>
+        /// True when the total-by-source chart has no series; drives its empty-state message.
+        /// </summary>
+        public bool HasNoDataTotal
+        {
+            get { return (bool)GetValue(HasNoDataTotalProperty); }
+            set { SetValue(HasNoDataTotalProperty, value); }
+        }
+
+        /// <summary>
+        /// True when the hours-by-day chart has no activity; drives its empty-state message.
+        /// </summary>
+        public bool HasNoDataDay
+        {
+            get { return (bool)GetValue(HasNoDataDayProperty); }
+            set { SetValue(HasNoDataDayProperty, value); }
+        }
+
+        /// <summary>
+        /// True when the hours-by-week chart has no activity; drives its empty-state message.
+        /// </summary>
+        public bool HasNoDataWeek
+        {
+            get { return (bool)GetValue(HasNoDataWeekProperty); }
+            set { SetValue(HasNoDataWeekProperty, value); }
+        }
 
         /// <summary>True after the first successful <see cref="MarkLoaded"/> (lazy entry).</summary>
         public bool HasBeenLoaded { get; private set; }

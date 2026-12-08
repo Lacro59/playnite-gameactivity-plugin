@@ -24,9 +24,9 @@
     </controls:PluginUserControlExtend.Resources>
 
     <!--
-        Layout: 2 rows.
-          Row 0 — navigation bar (Auto, collapses to 0 when ShowNavBar=False)
-          Row 1 — chart          (*,  unchanged)
+        Layout: 2 rows (empty-state TextBlock overlays row 1).
+          Row 0 — navigation bar (Auto, collapses when HasNoData)
+          Row 1 — chart or empty message
     -->
     <Grid>
         <Grid.RowDefinitions>
@@ -35,13 +35,6 @@
         </Grid.RowDefinitions>
 
         <!-- ===== Row 0 — Navigation bar ===== -->
-        <!--
-            ShowNavBar DP controls visibility.
-            ShowAllData: nav bar toggles it; PluginChartTime.cs mirrors it back via NavBar_ShowAllToggled.
-            NavLabel: updated by GetActivityForGamesChartByWeek (e.g. "Week 12"); empty in day mode.
-            PageSize: bound to DataContext.PageSize (resolved in SetDefaultDataContext as
-                      AxisLimit > 0 ? AxisLimit : ChartTimeCountAbscissa).
-        -->
         <controls1:PluginChartNavBar
             x:Name="PART_NavBar"
             Grid.Row="0"
@@ -56,10 +49,31 @@
             ShowAllToggled="NavBar_ShowAllToggled"
             NextClicked="NavBar_NextClicked"
             PageNextClicked="NavBar_PageNextClicked"
-            LastClicked="NavBar_LastClicked" />
+            LastClicked="NavBar_LastClicked">
+            <controls1:PluginChartNavBar.Style>
+                <Style TargetType="{x:Type controls1:PluginChartNavBar}">
+                    <Setter Property="Visibility" Value="Visible" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding HasNoData}" Value="True">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </controls1:PluginChartNavBar.Style>
+        </controls1:PluginChartNavBar>
 
         <!-- ===== Row 1 — Chart container ===== -->
         <Grid Grid.Row="1" Name="PART_GridContener">
+            <Grid.Style>
+                <Style TargetType="{x:Type Grid}">
+                    <Setter Property="Visibility" Value="Visible" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding HasNoData}" Value="True">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Style>
             <lvc:CartesianChart Name="PART_ChartTimeActivity"
                                 DisableAnimations="{Binding DisableAnimations}"
                                 AnimationsSpeed="10"
@@ -92,6 +106,15 @@
 
             </lvc:CartesianChart>
         </Grid>
+
+        <TextBlock Text="{DynamicResource LOCCommonNoDataAvailable}"
+                   Style="{DynamicResource BaseTextBlockStyle}"
+                   Foreground="{DynamicResource TextBrushDarker}"
+                   FontStyle="Italic"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Center"
+                   Grid.Row="1"
+                   Visibility="{Binding HasNoData, Converter={StaticResource BooleanToVisibilityConverter}}" />
     </Grid>
 
 </controls:PluginUserControlExtend>

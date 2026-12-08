@@ -13,6 +13,7 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="/GameActivity;component/Resources/ChartAxisStyles.xaml" />
             </ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
         </ResourceDictionary>
     </UserControl.Resources>
 
@@ -36,6 +37,16 @@
                                 Grid.Row="1" Grid.Column="0"
                                 DisableAnimations="True" AnimationsSpeed="10"
                                 FontFamily="{DynamicResource FontFamily}">
+                <lvc:CartesianChart.Style>
+                    <Style TargetType="{x:Type lvc:CartesianChart}">
+                        <Setter Property="Visibility" Value="Visible" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding HasNoData, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </lvc:CartesianChart.Style>
                 <lvc:CartesianChart.DataTooltip>
                     <livechartscommon:CustomerToolTipForTime x:Name="PART_Chart_ToolTip" />
                 </lvc:CartesianChart.DataTooltip>
@@ -68,6 +79,15 @@
                     <livechartscommon:CustomerToolTipForTime x:Name="PART_ChartPie_ToolTip" />
                 </lvc:PieChart.DataTooltip>
             </lvc:PieChart>
+
+            <TextBlock Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
+                       Text="{DynamicResource LOCCommonNoDataAvailable}"
+                       Style="{DynamicResource BaseTextBlockStyle}"
+                       Foreground="{DynamicResource TextBrushDarker}"
+                       FontStyle="Italic"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       Visibility="{Binding HasNoData, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BooleanToVisibilityConverter}}" />
         </Grid>
     </Border>
 </UserControl>

@@ -1,8 +1,8 @@
 <UserControl x:Class="GameActivity.Views.GameActivityView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:converters="clr-namespace:CommonPlayniteShared.Converters"
              xmlns:livechartscommon="clr-namespace:CommonPluginsControls.LiveChartsCommon"
              xmlns:lvc="clr-namespace:LiveCharts.Wpf;assembly=LiveCharts.Wpf"
@@ -11,7 +11,7 @@
              xmlns:playnitecontrols="clr-namespace:CommonPluginsControls.PlayniteControls"
              xmlns:commonpluginsshared="clr-namespace:CommonPluginsShared.Converters"
              xmlns:Commonpluginsbehaviors="clr-namespace:CommonPluginsShared.Behaviors"
-             xmlns:viewModels="clr-namespace:GameActivity.ViewModels" 
+             xmlns:viewModels="clr-namespace:GameActivity.ViewModels"
              xmlns:local="clr-namespace:GameActivity.Views"
              mc:Ignorable="d" d:DesignHeight="740" d:DesignWidth="1280"
              d:DataContext="{d:DesignInstance Type=viewModels:GameActivityViewModel}"
@@ -124,7 +124,7 @@
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                 <Button Content="&#xe941;" Style="{DynamicResource NavCommonButton}" Click="Button_Click_PrevMonth"
                                         ToolTip="{DynamicResource LOCGameActivityPeriodPrevious}" />
-                                <Label x:Name="activityLabel" Content="{Binding ActivityLabelText}" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="20" FontWeight="Bold" MinWidth="50" Margin="12,0" />
+                                <Label x:Name="activityLabel" Content="{Binding ActivityLabelText}" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="{DynamicResource FontSizeLarger}" FontWeight="Bold" MinWidth="50" Margin="12,0" />
                                 <Button Content="&#xe942;" Style="{DynamicResource NavCommonButton}" Click="Button_Click_NextMonth"
                                         ToolTip="{DynamicResource LOCGameActivityPeriodNext}" />
                             </StackPanel>
@@ -292,7 +292,7 @@
 
                                 <controlsShared:ListViewExtend x:Name="lvGames" Grid.Row="1"
                                                        Style="{StaticResource {x:Type ListView}}"
-                                                       SelectionChanged="LvGames_SelectionChanged" FontSize="24"
+                                                       SelectionChanged="LvGames_SelectionChanged" FontSize="{DynamicResource FontSizeLarger}"
                                                        SortingSortDirection="Descending"
                                                        ItemsSource="{Binding FilteredActivityList}"
                                                        SortingEnable="True" SortingDefaultDataName="TimePlayedInPeriod"
@@ -317,7 +317,7 @@
                                                 <GridViewColumnHeader Name="lvGamesIconHeader" Content="{DynamicResource LOCGameIconTitle}" />
                                                 <GridViewColumn.CellTemplate>
                                                     <DataTemplate>
-                                                        <Image HorizontalAlignment="Center" Height="32" VerticalAlignment="Center" Width="32" 
+                                                        <Image HorizontalAlignment="Center" Height="32" VerticalAlignment="Center" Width="32"
                                                            Source="{Binding GameIcon, Converter={StaticResource DefaultIconConverter}}" />
                                                     </DataTemplate>
                                                 </GridViewColumn.CellTemplate>
@@ -378,11 +378,11 @@
                                                 <GridViewColumn.CellTemplate>
                                                     <DataTemplate>
                                                         <StackPanel Tag="{Binding}">
-                                                            <commonpluginscontrols:TextBlockWithIcon Mode="{Binding RelativeSource={RelativeSource AncestorType=StackPanel}, Path=Tag.TypeStoreIcon}" 
+                                                            <commonpluginscontrols:TextBlockWithIcon Mode="{Binding RelativeSource={RelativeSource AncestorType=StackPanel}, Path=Tag.TypeStoreIcon}"
                                                                                                  Icon="{Binding RelativeSource={RelativeSource AncestorType=StackPanel}, Path=Tag.SourceIcon}"
                                                                                                  IconText="{Binding RelativeSource={RelativeSource AncestorType=StackPanel}, Path=Tag.SourceIconText}"
                                                                                                  Style="{DynamicResource ListExtendStyleTextBlock}"
-                                                                                                 HorizontalAlignment="Center" VerticalAlignment="Stretch" FontSize="22" />
+                                                                                                 HorizontalAlignment="Center" VerticalAlignment="Stretch" FontSize="{DynamicResource FontSizeLarger}" />
                                                         </StackPanel>
                                                     </DataTemplate>
                                                 </GridViewColumn.CellTemplate>
@@ -645,81 +645,82 @@
                             </DockPanel>
                         </Border>
 
-                        <DockPanel Grid.Row="2" LastChildFill="True" MinHeight="0">
-                            <TextBlock DockPanel.Dock="Top"
-                                       Margin="0,0,0,4"
-                                       Style="{DynamicResource SectionHeaderText}"
-                                       Text="{DynamicResource LOCGameActivityPeriodSessions}" />
-                            <controlsShared:ListViewExtend x:Name="lvSessions"
-                                                           Style="{StaticResource {x:Type ListView}}"
-                                                           SelectionChanged="LvSessions_SelectionChanged"
-                                                           FontSize="{DynamicResource FontSize}"
-                                                           SortingSortDirection="Descending"
-                                                           SortingEnable="True"
-                                                           SortingDefaultDataName="GameLastActivity"
-                                                           ItemsSource="{Binding PeriodSessionList}"
-                                                           MinHeight="0"
-                                                           VerticalAlignment="Stretch">
-                                <ListView.View>
-                                    <GridView>
-                                        <GridViewColumn Width="140"
-                                                        controlsShared:ListViewColumnOptions.SortMemberPath="GameLastActivity">
-                                            <GridViewColumnHeader Content="{DynamicResource LOCGameActivityLvGamesLastActivity}" />
-                                            <GridViewColumn.CellTemplate>
-                                                <DataTemplate>
-                                                    <TextBlock Text="{Binding GameLastActivity, Converter={StaticResource LocalDateTimeConverter}}"
-                                                               Style="{DynamicResource ListExtendStyleTextBlock}" />
-                                                </DataTemplate>
-                                            </GridViewColumn.CellTemplate>
-                                        </GridViewColumn>
-                                        <GridViewColumn Width="130"
-                                                        controlsShared:ListViewColumnOptions.SortMemberPath="GameElapsedSeconds">
-                                            <GridViewColumnHeader Content="{DynamicResource LOCGameActivityLvGamesElapsedSeconds}" />
-                                            <GridViewColumn.CellTemplate>
-                                                <DataTemplate>
-                                                    <Label Content="{Binding GameElapsedSeconds, Mode=OneWay, Converter={StaticResource PlayTimeToStringConverter}}"
-                                                           HorizontalAlignment="Center" VerticalAlignment="Stretch"
-                                                           Style="{DynamicResource ListExtendStyleLabel}" />
-                                                </DataTemplate>
-                                            </GridViewColumn.CellTemplate>
-                                        </GridViewColumn>
-                                        <GridViewColumn Width="75"
-                                                        controlsShared:ListViewColumnOptions.SortMemberPath="GameSourceName">
-                                            <GridViewColumnHeader Content="{DynamicResource LOCSourceLabel}" />
-                                            <GridViewColumn.CellTemplate>
-                                                <DataTemplate>
-                                                    <StackPanel Tag="{Binding}">
-                                                        <commonpluginscontrols:TextBlockWithIcon Mode="{Binding RelativeSource={RelativeSource AncestorType=StackPanel}, Path=Tag.TypeStoreIcon}"
-                                                                                                 Icon="{Binding RelativeSource={RelativeSource AncestorType=StackPanel}, Path=Tag.SourceIcon}"
-                                                                                                 IconText="{Binding RelativeSource={RelativeSource AncestorType=StackPanel}, Path=Tag.SourceIconText}"
-                                                                                                 Style="{DynamicResource ListExtendStyleTextBlock}"
-                                                                                                 HorizontalAlignment="Center" VerticalAlignment="Stretch" FontSize="22" />
-                                                    </StackPanel>
-                                                </DataTemplate>
-                                            </GridViewColumn.CellTemplate>
-                                        </GridViewColumn>
-                                        <GridViewColumn Width="130"
-                                                        controlsShared:ListViewColumnOptions.SortMemberPath="PCName">
-                                            <GridViewColumnHeader Content="{DynamicResource LOCGameActivityPCName}" />
-                                            <GridViewColumn.CellTemplate>
-                                                <DataTemplate>
-                                                    <Label Content="{Binding PCName}" VerticalAlignment="Stretch" Style="{DynamicResource ListExtendStyleLabel}" />
-                                                </DataTemplate>
-                                            </GridViewColumn.CellTemplate>
-                                        </GridViewColumn>
-                                        <GridViewColumn Width="130"
-                                                        controlsShared:ListViewColumnOptions.SortMemberPath="GameActionName">
-                                            <GridViewColumnHeader Content="{DynamicResource LOCIsPlayAction}" />
-                                            <GridViewColumn.CellTemplate>
-                                                <DataTemplate>
-                                                    <Label Content="{Binding GameActionName}" VerticalAlignment="Stretch" Style="{DynamicResource ListExtendStyleLabel}" />
-                                                </DataTemplate>
-                                            </GridViewColumn.CellTemplate>
-                                        </GridViewColumn>
-                                    </GridView>
-                                </ListView.View>
-                            </controlsShared:ListViewExtend>
-                        </DockPanel>
+                        <Border Grid.Row="2" Style="{DynamicResource SectionBorder}" Margin="0" Padding="8">
+                            <DockPanel LastChildFill="True" MinHeight="0">
+                                <TextBlock DockPanel.Dock="Top"
+                                           Style="{DynamicResource SectionHeaderText}"
+                                           Text="{DynamicResource LOCGameActivityPeriodSessions}" />
+                                <controlsShared:ListViewExtend x:Name="lvSessions"
+                                                               Style="{StaticResource {x:Type ListView}}"
+                                                               SelectionChanged="LvSessions_SelectionChanged"
+                                                               FontSize="{DynamicResource FontSize}"
+                                                               SortingSortDirection="Descending"
+                                                               SortingEnable="True"
+                                                               SortingDefaultDataName="GameLastActivity"
+                                                               ItemsSource="{Binding PeriodSessionList}"
+                                                               MinHeight="0"
+                                                               VerticalAlignment="Stretch">
+                                    <ListView.View>
+                                        <GridView>
+                                            <GridViewColumn Width="140"
+                                                            controlsShared:ListViewColumnOptions.SortMemberPath="GameLastActivity">
+                                                <GridViewColumnHeader Content="{DynamicResource LOCGameActivityLvGamesLastActivity}" />
+                                                <GridViewColumn.CellTemplate>
+                                                    <DataTemplate>
+                                                        <TextBlock Text="{Binding GameLastActivity, Converter={StaticResource LocalDateTimeConverter}}"
+                                                                   Style="{DynamicResource ListExtendStyleTextBlock}" />
+                                                    </DataTemplate>
+                                                </GridViewColumn.CellTemplate>
+                                            </GridViewColumn>
+                                            <GridViewColumn Width="130"
+                                                            controlsShared:ListViewColumnOptions.SortMemberPath="GameElapsedSeconds">
+                                                <GridViewColumnHeader Content="{DynamicResource LOCGameActivityLvGamesElapsedSeconds}" />
+                                                <GridViewColumn.CellTemplate>
+                                                    <DataTemplate>
+                                                        <Label Content="{Binding GameElapsedSeconds, Mode=OneWay, Converter={StaticResource PlayTimeToStringConverter}}"
+                                                               HorizontalAlignment="Center" VerticalAlignment="Stretch"
+                                                               Style="{DynamicResource ListExtendStyleLabel}" />
+                                                    </DataTemplate>
+                                                </GridViewColumn.CellTemplate>
+                                            </GridViewColumn>
+                                            <GridViewColumn Width="75"
+                                                            controlsShared:ListViewColumnOptions.SortMemberPath="GameSourceName">
+                                                <GridViewColumnHeader Content="{DynamicResource LOCSourceLabel}" />
+                                                <GridViewColumn.CellTemplate>
+                                                    <DataTemplate>
+                                                        <StackPanel Tag="{Binding}">
+                                                            <commonpluginscontrols:TextBlockWithIcon Mode="{Binding RelativeSource={RelativeSource AncestorType=StackPanel}, Path=Tag.TypeStoreIcon}"
+                                                                                                     Icon="{Binding RelativeSource={RelativeSource AncestorType=StackPanel}, Path=Tag.SourceIcon}"
+                                                                                                     IconText="{Binding RelativeSource={RelativeSource AncestorType=StackPanel}, Path=Tag.SourceIconText}"
+                                                                                                     Style="{DynamicResource ListExtendStyleTextBlock}"
+                                                                                                     HorizontalAlignment="Center" VerticalAlignment="Stretch" FontSize="{DynamicResource FontSizeLarger}" />
+                                                        </StackPanel>
+                                                    </DataTemplate>
+                                                </GridViewColumn.CellTemplate>
+                                            </GridViewColumn>
+                                            <GridViewColumn Width="130"
+                                                            controlsShared:ListViewColumnOptions.SortMemberPath="PCName">
+                                                <GridViewColumnHeader Content="{DynamicResource LOCGameActivityPCName}" />
+                                                <GridViewColumn.CellTemplate>
+                                                    <DataTemplate>
+                                                        <Label Content="{Binding PCName}" VerticalAlignment="Stretch" Style="{DynamicResource ListExtendStyleLabel}" />
+                                                    </DataTemplate>
+                                                </GridViewColumn.CellTemplate>
+                                            </GridViewColumn>
+                                            <GridViewColumn Width="130"
+                                                            controlsShared:ListViewColumnOptions.SortMemberPath="GameActionName">
+                                                <GridViewColumnHeader Content="{DynamicResource LOCIsPlayAction}" />
+                                                <GridViewColumn.CellTemplate>
+                                                    <DataTemplate>
+                                                        <Label Content="{Binding GameActionName}" VerticalAlignment="Stretch" Style="{DynamicResource ListExtendStyleLabel}" />
+                                                    </DataTemplate>
+                                                </GridViewColumn.CellTemplate>
+                                            </GridViewColumn>
+                                        </GridView>
+                                    </ListView.View>
+                                </controlsShared:ListViewExtend>
+                            </DockPanel>
+                        </Border>
                     </Grid>
 
                     <Border Grid.Column="2" Grid.Row="0" Style="{DynamicResource SectionBorder}" Margin="0">
@@ -752,10 +753,9 @@
 
                                 <Label Grid.Column="0" Grid.ColumnSpan="5"
                                        x:Name="gameLabel"
-                                       Content="graphics title"
                                        HorizontalAlignment="Center"
                                        VerticalAlignment="Center"
-                                       FontSize="20"
+                                       FontSize="{DynamicResource FontSizeLarger}"
                                        FontWeight="Bold" />
 
                             </Grid>
@@ -797,7 +797,7 @@
                                     <TextBlock Grid.Row="0"
                                                Grid.Column="4"
                                                Style="{DynamicResource ViewColumnLabelText}"
-                                               Text="OS" />
+                                               Text="{DynamicResource LOCGameActivityLabelOs}" />
                                     <Label Grid.Row="0"
                                            Grid.Column="6"
                                            Style="{DynamicResource ListExtendStyleLabel}"
@@ -806,7 +806,7 @@
                                     <TextBlock Grid.Row="2"
                                                Grid.Column="0"
                                                Style="{DynamicResource ViewColumnLabelText}"
-                                               Text="CPU" />
+                                               Text="{DynamicResource LOCGameActivityLabelCpu}" />
                                     <Label Grid.Row="2"
                                            Grid.Column="2"
                                            Grid.ColumnSpan="5"
@@ -816,7 +816,7 @@
                                     <TextBlock Grid.Row="4"
                                                Grid.Column="0"
                                                Style="{DynamicResource ViewColumnLabelText}"
-                                               Text="GPU" />
+                                               Text="{DynamicResource LOCGameActivityLabelGpu}" />
                                     <Label Grid.Row="4"
                                            Grid.Column="2"
                                            Style="{DynamicResource ListExtendStyleLabel}"
@@ -825,7 +825,7 @@
                                     <TextBlock Grid.Row="4"
                                                Grid.Column="4"
                                                Style="{DynamicResource ViewColumnLabelText}"
-                                               Text="RAM" />
+                                               Text="{DynamicResource LOCGameActivityLabelRam}" />
                                     <Label Grid.Row="4"
                                            Grid.Column="6"
                                            Style="{DynamicResource ListExtendStyleLabel}"
