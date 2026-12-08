@@ -392,8 +392,8 @@ Playnite のクラッシュ後に作成された可能性があります。
 
     <!-- ==================== Configuration — Source / Platform icons ==================== -->
 
-    <sys:String x:Key="LOCGameActivityStoreColorEditColor">Edit chart color</sys:String>
-    <sys:String x:Key="LOCGameActivityStoreColorPickIcon">Choose a custom icon image</sys:String>
-    <sys:String x:Key="LOCGameActivityStoreColorResetIcon">Reset to the default icon (remove custom file)</sys:String>
+    <sys:String x:Key="LOCGameActivityStoreColorEditColor">チャートの色を編集</sys:String>
+    <sys:String x:Key="LOCGameActivityStoreColorPickIcon">カスタムアイコン画像を選択</sys:String>
+    <sys:String x:Key="LOCGameActivityStoreColorResetIcon">既定のアイコンに戻す（カスタムファイルを削除）</sys:String>
 
 </ResourceDictionary>
