@@ -269,9 +269,7 @@ namespace GameActivity.Views
 					PART_SelectorColorPicker.SetColors(color);
 				}
 
-				PART_SelectorColor.Visibility = Visibility.Visible;
-				PART_ColorListContener.Visibility = Visibility.Collapsed;
-				PART_ChartColor.Visibility = Visibility.Collapsed;
+				ShowColorPickerOverlay(true);
 			}
 			catch (Exception ex)
 			{
@@ -315,19 +313,15 @@ namespace GameActivity.Views
 			}
 			else
 			{
-				Logger.Warn("One control is undefined");
+				Logger.Warn("[Settings][colorPicker] SpControl undefined on OK");
 			}
 
-			PART_SelectorColor.Visibility = Visibility.Collapsed;
-			PART_ColorListContener.Visibility = Visibility.Visible;
-			PART_ChartColor.Visibility = Visibility.Visible;
+			ShowColorPickerOverlay(false);
 		}
 
 		private void PART_ColorCancel_Click(object sender, RoutedEventArgs e)
 		{
-			PART_SelectorColor.Visibility = Visibility.Collapsed;
-			PART_ColorListContener.Visibility = Visibility.Visible;
-			PART_ChartColor.Visibility = Visibility.Visible;
+			ShowColorPickerOverlay(false);
 		}
 
 		private void BtPickChartColor_Click(object sender, RoutedEventArgs e)
@@ -342,13 +336,27 @@ namespace GameActivity.Views
 					PART_SelectorColorPicker.SetColors(color);
 				}
 
-				PART_SelectorColor.Visibility = Visibility.Visible;
-				PART_ColorListContener.Visibility = Visibility.Collapsed;
-				PART_ChartColor.Visibility = Visibility.Collapsed;
+				ShowColorPickerOverlay(true);
 			}
 			catch (Exception ex)
 			{
 				Common.LogError(ex, false, true, PluginDatabase.PluginName);
+			}
+		}
+
+		/// <summary>
+		/// Toggles the color picker overlay versus the chart color, chart options, and store list panels.
+		/// </summary>
+		/// <param name="showPicker">True to show the picker and hide the main panels.</param>
+		private void ShowColorPickerOverlay(bool showPicker)
+		{
+			PART_SelectorColor.Visibility = showPicker ? Visibility.Visible : Visibility.Collapsed;
+			Visibility contentVisibility = showPicker ? Visibility.Collapsed : Visibility.Visible;
+			PART_ColorListContener.Visibility = contentVisibility;
+			PART_ChartColor.Visibility = contentVisibility;
+			if (PART_ChartOptions != null)
+			{
+				PART_ChartOptions.Visibility = contentVisibility;
 			}
 		}
 

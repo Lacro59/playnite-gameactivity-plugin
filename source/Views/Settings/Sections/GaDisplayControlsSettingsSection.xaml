@@ -255,16 +255,16 @@
 
                                 <CheckBox Grid.Column="0"
                                           IsChecked="{Binding Settings.DisplayCpu}"
-                                          Content="CPU"/>
+                                          Content="{DynamicResource LOCGameActivityLabelCpu}"/>
                                 <CheckBox Grid.Column="2"
                                           IsChecked="{Binding Settings.DisplayGpu}"
-                                          Content="GPU"/>
+                                          Content="{DynamicResource LOCGameActivityLabelGpu}"/>
                                 <CheckBox Grid.Column="4"
                                           IsChecked="{Binding Settings.DisplayRam}"
-                                          Content="RAM"/>
+                                          Content="{DynamicResource LOCGameActivityLabelRam}"/>
                                 <CheckBox Grid.Column="6"
                                           IsChecked="{Binding Settings.DisplayFps}"
-                                          Content="FPS"/>
+                                          Content="{DynamicResource LOCGameActivityLabelFps}"/>
                             </Grid>
 
                             <CheckBox Grid.Row="10"

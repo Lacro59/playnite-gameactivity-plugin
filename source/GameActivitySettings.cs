@@ -331,8 +331,13 @@ namespace GameActivity
         /// <summary>Add each session's playtime on top of the existing total instead of replacing it.</summary>
         public bool CumulPlaytimeSession { get; set; } = false;
 
+        private bool _cumulPlaytimeStore = false;
         /// <summary>Cumulate playtime from store data into the session total.</summary>
-        public bool CumulPlaytimeStore { get; set; } = false;
+        public bool CumulPlaytimeStore
+        {
+            get => _cumulPlaytimeStore;
+            set => SetValue(ref _cumulPlaytimeStore, value);
+        }
 
         /// <summary>Subtract PlayState paused time from the recorded session duration.</summary>
         public bool SubstPlayStateTime { get; set; } = false;

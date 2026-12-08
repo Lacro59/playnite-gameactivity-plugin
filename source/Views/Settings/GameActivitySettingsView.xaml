@@ -11,16 +11,16 @@
     <TabControl x:Name="tcRoot"
                 Margin="20">
         <TabItem x:Name="PART_TabGeneral"
-                 Header="{DynamicResource LOCGameActivity}"/>
+                 Header="{DynamicResource LOCSettingsGeneralLabel}"/>
 
         <TabItem x:Name="PART_TabDisplay"
-                 Header="{DynamicResource LOCCommonIntegration}"/>
-
-        <TabItem x:Name="PART_TabMonitoring"
-                 Header="{DynamicResource LOCGameActivityMonitoringTab}"/>
+                 Header="{DynamicResource LOCGameActivitySettingsDisplayTab}"/>
 
         <TabItem x:Name="PART_TabConfiguration"
                  Header="{DynamicResource LOCMenuConfigurationTitle}"/>
+
+        <TabItem x:Name="PART_TabMonitoring"
+                 Header="{DynamicResource LOCGameActivityMonitoringTab}"/>
 
         <TabItem x:Name="PART_TabExcludeTracking"
                  Header="{DynamicResource LOCGameActivityExcludeTrackingTab}"/>
