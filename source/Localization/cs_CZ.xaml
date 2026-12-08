@@ -142,6 +142,12 @@ Click for more information.</sys:String>
     <!-- ==================== Settings ==================== -->
 
     <!-- Settings shell / Monitoring nav -->
+    <sys:String x:Key="LOCGameActivitySettingsDisplayTab">Display</sys:String>
+    <sys:String x:Key="LOCGameActivityChartColor">Chart color</sys:String>
+    <sys:String x:Key="LOCGameActivityChartColorReset">Reset chart color to default</sys:String>
+    <sys:String x:Key="LOCGameActivitySettingsChartOptionsHelp">Controls how charts group recent sessions and fold small day-chart slices into Others.</sys:String>
+    <sys:String x:Key="LOCGameActivitySettingsStoreColorsHeader">Source and platform colors</sys:String>
+    <sys:String x:Key="LOCGameActivitySettingsStoreColorsDisabledHelp">Disabled while Combine playtime across different libraries is enabled (General). Turn that option off to edit source and platform colors and icons.</sys:String>
     <sys:String x:Key="LOCGameActivityMonitoringTab">Monitoring</sys:String>
     <sys:String x:Key="LOCGameActivitySettingsNavLogging">Session logging</sys:String>
     <sys:String x:Key="LOCGameActivitySettingsNavThresholds">Thresholds</sys:String>
@@ -149,6 +155,7 @@ Click for more information.</sys:String>
     <sys:String x:Key="LOCGameActivitySettingsNavAlarm">In-game alarm</sys:String>
     <sys:String x:Key="LOCGameActivitySettingsNavDisplayNavigation">Title bar and sidebar</sys:String>
     <sys:String x:Key="LOCGameActivitySettingsNavDisplayControls">Controls</sys:String>
+    <sys:String x:Key="LOCGameActivitySettingsChartOptionsHeader">Chart options</sys:String>
     <sys:String x:Key="LOCGameActivitySettingsThresholdsHelp">These thresholds are shared by charts, end-of-session warnings, and the in-game alarm. Set a value to 0 to disable that indicator.</sys:String>
     <sys:String x:Key="LOCGameActivitySettingsWarningsUsesThresholds">Uses the thresholds defined under Monitoring → Thresholds.</sys:String>
     <sys:String x:Key="LOCGameActivitySettingsAlarmUsesThresholds">Uses the thresholds defined under Monitoring → Thresholds. Hardware providers can be configured when the alarm is enabled (even if session logging is off).</sys:String>
@@ -341,6 +348,7 @@ Use when several devices share the same Sensor ID (e.g. multiple GPUs). Decimal 
     <!-- =================== PluginChartLog ==================== -->
 
     <!-- Sensor short labels (filter bar checkboxes) -->
+    <sys:String x:Key="LOCGameActivityLabelOs">OS</sys:String>
     <sys:String x:Key="LOCGameActivityLabelCpu">CPU</sys:String>
     <sys:String x:Key="LOCGameActivityLabelGpu">GPU</sys:String>
     <sys:String x:Key="LOCGameActivityLabelRam">RAM</sys:String>
