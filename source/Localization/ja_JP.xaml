@@ -143,12 +143,12 @@ Playnite のクラッシュ後に作成された可能性があります。
     <!-- ==================== Settings ==================== -->
 
     <!-- Settings shell / Monitoring nav -->
-    <sys:String x:Key="LOCGameActivitySettingsDisplayTab">Display</sys:String>
+    <sys:String x:Key="LOCGameActivitySettingsDisplayTab">表示</sys:String>
     <sys:String x:Key="LOCGameActivityChartColor">グラフの色</sys:String>
-    <sys:String x:Key="LOCGameActivityChartColorReset">Reset chart color to default</sys:String>
-    <sys:String x:Key="LOCGameActivitySettingsChartOptionsHelp">Controls how charts group recent sessions and fold small day-chart slices into Others.</sys:String>
+    <sys:String x:Key="LOCGameActivityChartColorReset">チャートの色を既定値に戻す</sys:String>
+    <sys:String x:Key="LOCGameActivitySettingsChartOptionsHelp">チャートで最近のセッションをグループ化する方法や、日別チャートで割合の小さいゲームを「その他」にまとめる方法を設定します。</sys:String>
     <sys:String x:Key="LOCGameActivitySettingsStoreColorsHeader">ソースとプラットフォームの色</sys:String>
-    <sys:String x:Key="LOCGameActivitySettingsStoreColorsDisabledHelp">Disabled while Combine playtime across different libraries is enabled (General). Turn that option off to edit source and platform colors and icons.</sys:String>
+    <sys:String x:Key="LOCGameActivitySettingsStoreColorsDisabledHelp">「異なるライブラリ間でプレイ時間を統合」が有効な場合は無効になります（一般）。ソースとプラットフォームの色やアイコンを編集するには、そのオプションを無効にしてください。</sys:String>
     <sys:String x:Key="LOCGameActivityMonitoringTab">監視</sys:String>
     <sys:String x:Key="LOCGameActivitySettingsNavLogging">セッションログ</sys:String>
     <sys:String x:Key="LOCGameActivitySettingsNavThresholds">しきい値</sys:String>
