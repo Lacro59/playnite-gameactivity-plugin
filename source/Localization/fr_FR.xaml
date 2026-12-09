@@ -68,11 +68,13 @@ Utilisation de la différence de temps de jeu : {1}s.</sys:String>
     <sys:String x:Key="LOCGaDataMismatchSectionGa">Données de GameActivity</sys:String>
     <sys:String x:Key="LOCGaDataMismatchSectionPlaynite">Données de Playnite</sys:String>
     <sys:String x:Key="LOCGaDataMismatchApplyAllTooltip">Remplacer les données Playnite par des données GameActivity pour tous les jeux listés</sys:String>
+    <sys:String x:Key="LOCGaDataMismatchApplyAllTooltipWithCount">Override Playnite data with GameActivity data for the {0} visible game(s)</sys:String>
     <sys:String x:Key="LOCGaDataMismatchApplyHeader">Appliquer</sys:String>
     <sys:String x:Key="LOCGaDataMismatchIgnoreHeader">Ignorer</sys:String>
     <sys:String x:Key="LOCGaDataMismatchIgnoreTooltip">Cacher ce jeu de la liste d'incohérences (paramètres). N'arrête pas le suivi de session.</sys:String>
     <sys:String x:Key="LOCGaDataMismatchEmpty">Aucune incohérence de données détectée.</sys:String>
     <sys:String x:Key="LOCGaDataMismatchApplyAllConfirmTitle">Remplacer tous les éléments – êtes-vous sûr ?</sys:String>
+    <sys:String x:Key="LOCGaDataMismatchApplyAllConfirm">This irreversible action will overwrite the play count and times in Playnite with data from GameActivity for {0} game(s).</sys:String>
     <sys:String x:Key="LOCGaDataMismatchApplySingleConfirmTitle">Override this game – are you sure?</sys:String>
     <sys:String x:Key="LOCGaDataMismatchDeltaHeader">Δ</sys:String>
 
@@ -129,6 +131,7 @@ Cliquez pour plus d'informations.</sys:String>
     <sys:String x:Key="LOCGaSessionCount">Nombre de sessions</sys:String>
     <sys:String x:Key="LOCGaSessionPlayed">Session jouée</sys:String>
     <sys:String x:Key="LOCGaGaToPlaynite">Définir les données de GameActivity sur Playnite</sys:String>
+    <sys:String x:Key="LOCGaGaToPlayniteWithCount">Override Playnite data with GameActivity data ({0})</sys:String>
     <sys:String x:Key="LOCGaPlayniteToGa">Définir les données de Playnite sur GameActivity</sys:String>
     <sys:String x:Key="LOCGaPlayniteToGaWarning">Cette action irréversible forcera le nombre de sessions et les temps venant de GameActivity sur Playnite.</sys:String>
 
