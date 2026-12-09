@@ -298,42 +298,27 @@ namespace GameActivity.ViewModels
                 }
             });
 
-            // Add command: opens the dedicated add-time window.
+            // Add command: shared dialog + persist helper, then refresh this view.
             AddActivityCommand = new RelayCommand(() =>
             {
-                WindowOptions windowOptions = new WindowOptions
-                {
-                    ShowMinimizeButton = false,
-                    ShowMaximizeButton = false,
-                    ShowCloseButton = true,
-                    MinHeight = 450,
-                    Width = 500,
-                    EnableWindowPersistence = false
-                };
-
                 try
                 {
-                    GameActivityAddTime viewExtension = new GameActivityAddTime(_plugin, _gameContext, null);
-                    Window window = PlayniteUiHelper.CreateExtensionWindow(
-                        ResourceProvider.GetString("LOCGaAddNewGameSession"), viewExtension, windowOptions);
-                    _ = window.ShowDialog();
-
-                    if (viewExtension.Activity != null)
+                    GameActivityWindows windows = PluginDatabase.PluginWindows as GameActivityWindows;
+                    if (windows == null)
                     {
-                        _gameActivities.Items.Add(viewExtension.Activity);
-                        LoadSessionsAsync();
-
-                        if (viewExtension.Activity.ElapsedSeconds >= 0)
-                        {
-                            _gameContext.Playtime += viewExtension.Activity.ElapsedSeconds;
-                            _gameContext.PlayCount++;
-                        }
-
-                        _gameContext.LastActivity = _gameActivities.Items.Max(x => x.DateSession).ToLocalTime();
-                        API.Instance.Database.Games.Update(_gameContext);
-                        PluginDatabase.Update(_gameActivities);
-                        RefreshPlaytimeTotals();
+                        Logger.Warn("[GameActivityViewSingle][AddSession] PluginWindows cast failed");
+                        return;
                     }
+
+                    Activity added = windows.ShowAddGameSessionDialog(_plugin, _gameContext);
+                    if (added == null)
+                    {
+                        return;
+                    }
+
+                    _gameActivities = PluginDatabase.Get(_gameContext);
+                    LoadSessionsAsync();
+                    RefreshPlaytimeTotals();
                 }
                 catch (Exception ex)
                 {

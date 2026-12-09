@@ -101,6 +101,35 @@ namespace GameActivity.Services
 				}
 			};
 
+			// Add session: exactly one selected game, not excluded from tracking.
+			if (selectedGames.Count == 1 && !Database.IsGameExcludedFromTracking(selectedGame))
+			{
+				yield return new GameMenuItem
+				{
+					MenuSection = gameMenuSection,
+					Description = ResourceProvider.GetString("LOCGaAddNewGameSession"),
+					Action = (menuArgs) =>
+					{
+						try
+						{
+							GameActivityWindows windows = _database.PluginWindows as GameActivityWindows;
+							GameActivity plugin = _plugin as GameActivity;
+							if (windows == null || plugin == null)
+							{
+								Logger.Warn("[GetGameMenuItems][AddSession] PluginWindows or plugin cast failed");
+								return;
+							}
+
+							_ = windows.ShowAddGameSessionDialog(plugin, selectedGame);
+						}
+						catch (Exception ex)
+						{
+							Common.LogError(ex, false, $"[GetGameMenuItems][AddSession] Failed for '{selectedGame?.Name}'.");
+						}
+					}
+				};
+			}
+
 			yield return new GameMenuItem
 			{
 				MenuSection = gameMenuSection,

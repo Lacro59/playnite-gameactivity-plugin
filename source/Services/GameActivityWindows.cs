@@ -1,22 +1,112 @@
 ﻿using CommonPluginsShared;
 using CommonPluginsShared.Interfaces;
+using CommonPluginsShared.Plugins;
 using GameActivity;
+using GameActivity.Models;
 using GameActivity.Views;
 using Playnite.SDK;
 using Playnite.SDK.Models;
-using System.Windows;
 using Playnite.SDK.Plugins;
-using CommonPluginsShared.Plugins;
+using System;
+using System.Linq;
+using System.Windows;
 
 namespace GameActivity.Services
 {
+	/// <summary>
+	/// Opens GameActivity windows and dialogs (game view, overview, add session, mismatch, etc.).
+	/// </summary>
 	public class GameActivityWindows : PluginWindows
 	{
-        public GameActivityWindows(string pluginName, IPluginDatabase pluginDatabase) : base(pluginName, pluginDatabase)
-        {
-        }
+		private GameActivityDatabase Database => PluginDatabase as GameActivityDatabase;
 
-        public override void ShowPluginGameDataWindow(GenericPlugin plugin, Game gameContext)
+		public GameActivityWindows(string pluginName, IPluginDatabase pluginDatabase) : base(pluginName, pluginDatabase)
+		{
+		}
+
+		/// <summary>
+		/// Opens the add-session dialog for <paramref name="game"/> and, on confirm, persists the new activity
+		/// to the plugin database and updates Playnite playtime / play count / last activity.
+		/// </summary>
+		/// <param name="plugin">GameActivity plugin instance (required by the dialog).</param>
+		/// <param name="game">Target Playnite game.</param>
+		/// <returns>The created <see cref="Activity"/>, or <c>null</c> if cancelled, invalid, or failed.</returns>
+		public Activity ShowAddGameSessionDialog(GameActivity plugin, Game game)
+		{
+			if (plugin == null || game == null)
+			{
+				Logger.Warn("[GameActivityWindows][AddSession] skipped pluginOrGame=null");
+				return null;
+			}
+
+			if (Database == null)
+			{
+				Logger.Warn($"[GameActivityWindows][AddSession] skipped database=null game=\"{game.Name}\"");
+				return null;
+			}
+
+			WindowOptions windowOptions = new WindowOptions
+			{
+				ShowMinimizeButton = false,
+				ShowMaximizeButton = false,
+				ShowCloseButton = true,
+				MinHeight = 450,
+				Width = 500,
+				EnableWindowPersistence = false
+			};
+
+			try
+			{
+				GameActivityAddTime viewExtension = new GameActivityAddTime(plugin, game, null);
+				Window window = PlayniteUiHelper.CreateExtensionWindow(
+					ResourceProvider.GetString("LOCGaAddNewGameSession"),
+					viewExtension,
+					windowOptions);
+				_ = window.ShowDialog();
+
+				Activity activity = viewExtension.Activity;
+				if (activity == null)
+				{
+					Common.LogDebug($"[GameActivityWindows][AddSession] cancelled game=\"{game.Name}\" id={game.Id}");
+					return null;
+				}
+
+				GameActivities gameActivities = Database.Get(game);
+				if (gameActivities == null)
+				{
+					Logger.Warn($"[GameActivityWindows][AddSession] no GameActivities game=\"{game.Name}\" id={game.Id}");
+					return null;
+				}
+
+				gameActivities.Items.Add(activity);
+
+				if (activity.ElapsedSeconds >= 0)
+				{
+					game.Playtime += activity.ElapsedSeconds;
+					game.PlayCount++;
+				}
+
+				game.LastActivity = gameActivities.Items.Max(x => x.DateSession).ToLocalTime();
+				API.Instance.Database.Games.Update(game);
+				Database.Update(gameActivities);
+
+				Logger.Info(
+					$"[GameActivityWindows][AddSession] ok game=\"{game.Name}\" id={game.Id} elapsedSeconds={activity.ElapsedSeconds}");
+				return activity;
+			}
+			catch (Exception ex)
+			{
+				Common.LogError(
+					ex,
+					false,
+					$"[GameActivityWindows][AddSession] failed game=\"{game.Name}\" id={game.Id}",
+					true,
+					PluginName);
+				return null;
+			}
+		}
+
+		public override void ShowPluginGameDataWindow(GenericPlugin plugin, Game gameContext)
 		{
 #if DEBUG
 			DebugTimer openTimer = new DebugTimer("GameActivityWindows.ShowPluginGameDataWindow(game)");
