@@ -68,11 +68,13 @@ A játékidő különbségét használta: {1}.</sys:String>
     <sys:String x:Key="LOCGaDataMismatchSectionGa">JátékAktivitás adat</sys:String>
     <sys:String x:Key="LOCGaDataMismatchSectionPlaynite">Playnite adat</sys:String>
     <sys:String x:Key="LOCGaDataMismatchApplyAllTooltip">Playnite adat felülírása a GameActivity adatával az összes felsorolt játéknál</sys:String>
+    <sys:String x:Key="LOCGaDataMismatchApplyAllTooltipWithCount">Override Playnite data with GameActivity data for the {0} visible game(s)</sys:String>
     <sys:String x:Key="LOCGaDataMismatchApplyHeader">Alkalmaz</sys:String>
     <sys:String x:Key="LOCGaDataMismatchIgnoreHeader">Ignore</sys:String>
     <sys:String x:Key="LOCGaDataMismatchIgnoreTooltip">Hide this game from the mismatch list (settings). Does not stop session tracking.</sys:String>
     <sys:String x:Key="LOCGaDataMismatchEmpty">Nem észleltünk adateltérést.</sys:String>
     <sys:String x:Key="LOCGaDataMismatchApplyAllConfirmTitle">Az összes felülírása - biztos vagy benne?</sys:String>
+    <sys:String x:Key="LOCGaDataMismatchApplyAllConfirm">This irreversible action will overwrite the play count and times in Playnite with data from GameActivity for {0} game(s).</sys:String>
     <sys:String x:Key="LOCGaDataMismatchApplySingleConfirmTitle">Override this game – are you sure?</sys:String>
     <sys:String x:Key="LOCGaDataMismatchDeltaHeader">Δ</sys:String>
 
@@ -129,6 +131,7 @@ Kattintson további információkért.</sys:String>
     <sys:String x:Key="LOCGaSessionCount">Session count</sys:String>
     <sys:String x:Key="LOCGaSessionPlayed">Session played</sys:String>
     <sys:String x:Key="LOCGaGaToPlaynite">Playnite adat felülírása a GameActivity adatával</sys:String>
+    <sys:String x:Key="LOCGaGaToPlayniteWithCount">Override Playnite data with GameActivity data ({0})</sys:String>
     <sys:String x:Key="LOCGaPlayniteToGa">GameActivity adat felülírása a Playnite adatával</sys:String>
     <sys:String x:Key="LOCGaPlayniteToGaWarning">This irreversible action will force the play count and times coming from GameActivity to Playnite.</sys:String>
 
