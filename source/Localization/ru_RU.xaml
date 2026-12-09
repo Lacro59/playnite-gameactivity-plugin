@@ -70,11 +70,13 @@
     <sys:String x:Key="LOCGaDataMismatchSectionGa">Данные GameActivity</sys:String>
     <sys:String x:Key="LOCGaDataMismatchSectionPlaynite">Данные Playnite</sys:String>
     <sys:String x:Key="LOCGaDataMismatchApplyAllTooltip">Заменить данные Playnite данными GameActivity для всех перечисленных игр</sys:String>
+    <sys:String x:Key="LOCGaDataMismatchApplyAllTooltipWithCount">Override Playnite data with GameActivity data for the {0} visible game(s)</sys:String>
     <sys:String x:Key="LOCGaDataMismatchApplyHeader">Применить</sys:String>
     <sys:String x:Key="LOCGaDataMismatchIgnoreHeader">Игнор</sys:String>
     <sys:String x:Key="LOCGaDataMismatchIgnoreTooltip">Скрыть эту игру из списка несоответствий (настройки). Не останавливает отслеживание сессий.</sys:String>
     <sys:String x:Key="LOCGaDataMismatchEmpty">Несоответствий данных не обнаружено.</sys:String>
     <sys:String x:Key="LOCGaDataMismatchApplyAllConfirmTitle">Перезаписать всё — вы уверены?</sys:String>
+    <sys:String x:Key="LOCGaDataMismatchApplyAllConfirm">This irreversible action will overwrite the play count and times in Playnite with data from GameActivity for {0} game(s).</sys:String>
     <sys:String x:Key="LOCGaDataMismatchApplySingleConfirmTitle">Переопределить эту игру – вы уверены?</sys:String>
     <sys:String x:Key="LOCGaDataMismatchDeltaHeader">Δ</sys:String>
 
@@ -131,6 +133,7 @@
     <sys:String x:Key="LOCGaSessionCount">Количество сессий</sys:String>
     <sys:String x:Key="LOCGaSessionPlayed">В сессии сыграно</sys:String>
     <sys:String x:Key="LOCGaGaToPlaynite">Установить данные из GameActivity в Playnite</sys:String>
+    <sys:String x:Key="LOCGaGaToPlayniteWithCount">Override Playnite data with GameActivity data ({0})</sys:String>
     <sys:String x:Key="LOCGaPlayniteToGa">Установить данные Playnite в GameActivity</sys:String>
     <sys:String x:Key="LOCGaPlayniteToGaWarning">Это необратимое действие приведёт к тому, что количество сыгранных игр и их время в Playnite будут перезаписаны данными из GameActivity.</sys:String>
 
