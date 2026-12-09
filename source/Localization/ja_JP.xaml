@@ -69,11 +69,13 @@ Playnite タグ &quot;[GA] Ignore tracking&quot; が使用されるため、ラ�
     <sys:String x:Key="LOCGaDataMismatchSectionGa">GameActivity データ</sys:String>
     <sys:String x:Key="LOCGaDataMismatchSectionPlaynite">Playnite データ</sys:String>
     <sys:String x:Key="LOCGaDataMismatchApplyAllTooltip">一覧のすべてのゲームについて、Playnite データを GameActivity データで上書きする</sys:String>
+    <sys:String x:Key="LOCGaDataMismatchApplyAllTooltipWithCount">Override Playnite data with GameActivity data for the {0} visible game(s)</sys:String>
     <sys:String x:Key="LOCGaDataMismatchApplyHeader">適用</sys:String>
     <sys:String x:Key="LOCGaDataMismatchIgnoreHeader">無視</sys:String>
     <sys:String x:Key="LOCGaDataMismatchIgnoreTooltip">このゲームを不一致リスト（設定）から非表示にします。セッション追跡は停止されません。</sys:String>
     <sys:String x:Key="LOCGaDataMismatchEmpty">データの不一致は検出されませんでした。</sys:String>
     <sys:String x:Key="LOCGaDataMismatchApplyAllConfirmTitle">すべて上書きしてもよろしいですか？</sys:String>
+    <sys:String x:Key="LOCGaDataMismatchApplyAllConfirm">This irreversible action will overwrite the play count and times in Playnite with data from GameActivity for {0} game(s).</sys:String>
     <sys:String x:Key="LOCGaDataMismatchApplySingleConfirmTitle">このゲームを上書きしますか？</sys:String>
     <sys:String x:Key="LOCGaDataMismatchDeltaHeader">Δ</sys:String>
 
@@ -130,6 +132,7 @@ Playnite のクラッシュ後に作成された可能性があります。
     <sys:String x:Key="LOCGaSessionCount">セッション数</sys:String>
     <sys:String x:Key="LOCGaSessionPlayed">プレイ済みセッション</sys:String>
     <sys:String x:Key="LOCGaGaToPlaynite">Playnite データを GameActivity データで上書き</sys:String>
+    <sys:String x:Key="LOCGaGaToPlayniteWithCount">Override Playnite data with GameActivity data ({0})</sys:String>
     <sys:String x:Key="LOCGaPlayniteToGa">GameActivity データを Playnite データで上書き</sys:String>
     <sys:String x:Key="LOCGaPlayniteToGaWarning">この操作は元に戻せません。Playnite のプレイ回数とプレイ時間が、GameActivity のデータで上書きされます。</sys:String>
 
