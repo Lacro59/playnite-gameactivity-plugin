@@ -68,13 +68,44 @@ Oynama farkı süresi kullanıldı:{1}s.</sys:String>
     <sys:String x:Key="LOCGaDataMismatchSectionGa">GameActivity data</sys:String>
     <sys:String x:Key="LOCGaDataMismatchSectionPlaynite">Playnite data</sys:String>
     <sys:String x:Key="LOCGaDataMismatchApplyAllTooltip">Override Playnite data with GameActivity data for all listed games</sys:String>
+    <sys:String x:Key="LOCGaDataMismatchApplyAllTooltipWithCount">Override Playnite data with GameActivity data for the {0} visible game(s)</sys:String>
     <sys:String x:Key="LOCGaDataMismatchApplyHeader">Apply</sys:String>
     <sys:String x:Key="LOCGaDataMismatchIgnoreHeader">Ignore</sys:String>
     <sys:String x:Key="LOCGaDataMismatchIgnoreTooltip">Hide this game from the mismatch list (settings). Does not stop session tracking.</sys:String>
     <sys:String x:Key="LOCGaDataMismatchEmpty">No data mismatch detected.</sys:String>
     <sys:String x:Key="LOCGaDataMismatchApplyAllConfirmTitle">Override all – are you sure?</sys:String>
+    <sys:String x:Key="LOCGaDataMismatchApplyAllConfirm">This irreversible action will overwrite the play count and times in Playnite with data from GameActivity for {0} game(s).</sys:String>
     <sys:String x:Key="LOCGaDataMismatchApplySingleConfirmTitle">Override this game – are you sure?</sys:String>
     <sys:String x:Key="LOCGaDataMismatchDeltaHeader">Δ</sys:String>
+
+    <!-- ==================== Mismatch playtime snapshots ==================== -->
+
+    <sys:String x:Key="LOCGaMismatchSnapshotsTitle">Playtime apply snapshots</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsOpen">Snapshots</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsOpenTooltip">Browse local Playnite playtime snapshots created before mismatch apply</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsHint">Snapshots are stored locally when GameActivity overwrites Playnite playtime. Use restore, export, or view as needed.</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsEmpty">No playtime snapshots yet.</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsColCaptured">Captured</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsColPlaytime">Playtime (before)</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsColPlayCount">Play count (before)</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsColLastActivity">Last activity (before)</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsColAppliedPlaytime">Applied playtime</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsColAppliedPlayCount">Applied play count</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsRestore">Restore</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsRestoreTooltip">Restore Playnite Playtime / PlayCount / LastActivity from the selected snapshot</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsRestoreConfirmTitle">Restore Playnite playtime?</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsRestoreConfirm">Restore Playtime / PlayCount / LastActivity for {0} from the snapshot taken on {1}?</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsRestoreOk">Playnite values restored.</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsRestoreFail">Restore failed.</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsExport">Export</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsExportTooltip">Export the selected snapshot JSON</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsExportFail">Export failed.</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsView">View</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsViewTooltip">Open the selected snapshot JSON</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsRefresh">Refresh</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsRefreshTooltip">Reload snapshots from disk</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsOpenFolder">Open folder</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsOpenFolderTooltip">Open the local snapshots folder</sys:String>
 
     <!-- ==================== GameActivityViewSingle — dual playtime ==================== -->
 
@@ -100,6 +131,7 @@ Daha fazla bilgi için tıklayın.</sys:String>
     <sys:String x:Key="LOCGaSessionCount">Oturum sayısı</sys:String>
     <sys:String x:Key="LOCGaSessionPlayed">Oynatılan oturum</sys:String>
     <sys:String x:Key="LOCGaGaToPlaynite">OyunEtkinliği verilerini Playnite olarak ayarla</sys:String>
+    <sys:String x:Key="LOCGaGaToPlayniteWithCount">Override Playnite data with GameActivity data ({0})</sys:String>
     <sys:String x:Key="LOCGaPlayniteToGa">Playnite verilerini OyunEtkinliği olarak ayarla</sys:String>
     <sys:String x:Key="LOCGaPlayniteToGaWarning">Bu geri dönüşü olmayan eylem, OyunEtkinliği üstünen Playnite üstüne gelen oyun sayısını ve sürelerini zorlayacaktır.</sys:String>
 
@@ -113,6 +145,12 @@ Daha fazla bilgi için tıklayın.</sys:String>
     <!-- ==================== Settings ==================== -->
 
     <!-- Settings shell / Monitoring nav -->
+    <sys:String x:Key="LOCGameActivitySettingsDisplayTab">Display</sys:String>
+    <sys:String x:Key="LOCGameActivityChartColor">Chart color</sys:String>
+    <sys:String x:Key="LOCGameActivityChartColorReset">Reset chart color to default</sys:String>
+    <sys:String x:Key="LOCGameActivitySettingsChartOptionsHelp">Controls how charts group recent sessions and fold small day-chart slices into Others.</sys:String>
+    <sys:String x:Key="LOCGameActivitySettingsStoreColorsHeader">Source and platform colors</sys:String>
+    <sys:String x:Key="LOCGameActivitySettingsStoreColorsDisabledHelp">Disabled while Combine playtime across different libraries is enabled (General). Turn that option off to edit source and platform colors and icons.</sys:String>
     <sys:String x:Key="LOCGameActivityMonitoringTab">Monitoring</sys:String>
     <sys:String x:Key="LOCGameActivitySettingsNavLogging">Session logging</sys:String>
     <sys:String x:Key="LOCGameActivitySettingsNavThresholds">Thresholds</sys:String>
@@ -120,6 +158,7 @@ Daha fazla bilgi için tıklayın.</sys:String>
     <sys:String x:Key="LOCGameActivitySettingsNavAlarm">In-game alarm</sys:String>
     <sys:String x:Key="LOCGameActivitySettingsNavDisplayNavigation">Title bar and sidebar</sys:String>
     <sys:String x:Key="LOCGameActivitySettingsNavDisplayControls">Controls</sys:String>
+    <sys:String x:Key="LOCGameActivitySettingsChartOptionsHeader">Chart options</sys:String>
     <sys:String x:Key="LOCGameActivitySettingsThresholdsHelp">These thresholds are shared by charts, end-of-session warnings, and the in-game alarm. Set a value to 0 to disable that indicator.</sys:String>
     <sys:String x:Key="LOCGameActivitySettingsWarningsUsesThresholds">Uses the thresholds defined under Monitoring → Thresholds.</sys:String>
     <sys:String x:Key="LOCGameActivitySettingsAlarmUsesThresholds">Uses the thresholds defined under Monitoring → Thresholds. Hardware providers can be configured when the alarm is enabled (even if session logging is off).</sys:String>
@@ -258,6 +297,10 @@ Use when several devices share the same Sensor ID (e.g. multiple GPUs). Decimal 
     <sys:String x:Key="LOCGameActivityTime">Süre</sys:String>
     <sys:String x:Key="LOCGameActivityLog">Günlük Kaydı</sys:String>
     <sys:String x:Key="LOCGameActivityTimeTitle">Günlük saat sayısı</sys:String>
+    <sys:String x:Key="LOCGameActivityDayChartTotal">Total</sys:String>
+    <sys:String x:Key="LOCGameActivityDayChartByGame">By game</sys:String>
+    <sys:String x:Key="LOCGameActivityDayChartByGameDisabledTooltip">By-game stacking is only available for periods of 62 days or less.</sys:String>
+    <sys:String x:Key="LOCGameActivityDayChartOthersMinPercent">Day chart — fold games under this % of period playtime into Others (only when more than 10 games; then Top 10)</sys:String>
     <sys:String x:Key="LOCGameActivityLogTitle">Son oturum ayrıntıları</sys:String>
     <sys:String x:Key="LOCGameActivityLogTitleDate">Şunun için oturum ayrıntıları:</sys:String>
     <sys:String x:Key="LOCGameActivityLvGamesLastActivity">Son oturum</sys:String>
@@ -308,6 +351,7 @@ Use when several devices share the same Sensor ID (e.g. multiple GPUs). Decimal 
     <!-- =================== PluginChartLog ==================== -->
 
     <!-- Sensor short labels (filter bar checkboxes) -->
+    <sys:String x:Key="LOCGameActivityLabelOs">OS</sys:String>
     <sys:String x:Key="LOCGameActivityLabelCpu">CPU</sys:String>
     <sys:String x:Key="LOCGameActivityLabelGpu">GPU</sys:String>
     <sys:String x:Key="LOCGameActivityLabelRam">RAM</sys:String>
@@ -323,7 +367,6 @@ Use when several devices share the same Sensor ID (e.g. multiple GPUs). Decimal 
 
     <!-- Group header labels for the two filter bar rows -->
     <sys:String x:Key="LOCGameActivityGroupUsage">Usage</sys:String>
-    <sys:String x:Key="LOCGameActivitySaveChartSeries">Save series selection</sys:String>
     <sys:String x:Key="LOCGameActivityGroupTempPower">Temp / Power</sys:String>
     <sys:String x:Key="LOCGameActivityGroupLogSensors">Temp / power / FPS lows</sys:String>
 
@@ -359,5 +402,12 @@ Use when several devices share the same Sensor ID (e.g. multiple GPUs). Decimal 
 
     <!-- Temporary workaround until Playnite supports cross-extension data sharing -->
     <sys:String x:Key="LOCGameActivitySubstPlayStateTime">Oturum süresinden OyunDurumu duraklamalarını çıkar</sys:String>
+
+
+    <!-- ==================== Configuration — Source / Platform icons ==================== -->
+
+    <sys:String x:Key="LOCGameActivityStoreColorEditColor">Edit chart color</sys:String>
+    <sys:String x:Key="LOCGameActivityStoreColorPickIcon">Choose a custom icon image</sys:String>
+    <sys:String x:Key="LOCGameActivityStoreColorResetIcon">Reset to the default icon (remove custom file)</sys:String>
 
 </ResourceDictionary>
