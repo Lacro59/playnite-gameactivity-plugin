@@ -69,13 +69,44 @@ Playnite タグ &quot;[GA] Ignore tracking&quot; が使用されるため、ラ�
     <sys:String x:Key="LOCGaDataMismatchSectionGa">GameActivity データ</sys:String>
     <sys:String x:Key="LOCGaDataMismatchSectionPlaynite">Playnite データ</sys:String>
     <sys:String x:Key="LOCGaDataMismatchApplyAllTooltip">一覧のすべてのゲームについて、Playnite データを GameActivity データで上書きする</sys:String>
+    <sys:String x:Key="LOCGaDataMismatchApplyAllTooltipWithCount">表示されている {0} 本のゲームの Playnite データを GameActivity のデータで上書き</sys:String>
     <sys:String x:Key="LOCGaDataMismatchApplyHeader">適用</sys:String>
     <sys:String x:Key="LOCGaDataMismatchIgnoreHeader">無視</sys:String>
     <sys:String x:Key="LOCGaDataMismatchIgnoreTooltip">このゲームを不一致リスト（設定）から非表示にします。セッション追跡は停止されません。</sys:String>
     <sys:String x:Key="LOCGaDataMismatchEmpty">データの不一致は検出されませんでした。</sys:String>
     <sys:String x:Key="LOCGaDataMismatchApplyAllConfirmTitle">すべて上書きしてもよろしいですか？</sys:String>
+    <sys:String x:Key="LOCGaDataMismatchApplyAllConfirm">この操作は元に戻せません。{0} 本のゲームの Playnite のプレイ回数とプレイ時間が GameActivity のデータで上書きされます。</sys:String>
     <sys:String x:Key="LOCGaDataMismatchApplySingleConfirmTitle">このゲームを上書きしますか？</sys:String>
     <sys:String x:Key="LOCGaDataMismatchDeltaHeader">Δ</sys:String>
+
+    <!-- ==================== Mismatch playtime snapshots ==================== -->
+
+    <sys:String x:Key="LOCGaMismatchSnapshotsTitle">プレイ時間適用時のスナップショット</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsOpen">スナップショット</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsOpenTooltip">不一致の修正を適用する前に作成された、Playnite のプレイ時間のローカルスナップショットを参照</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsHint">GameActivity が Playnite のプレイ時間を上書きする際に、スナップショットがローカルに保存されます。必要に応じて復元、エクスポート、表示を行ってください。</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsEmpty">プレイ時間のスナップショットはまだありません。</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsColCaptured">保存日時</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsColPlaytime">プレイ時間（適用前）</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsColPlayCount">プレイ回数（適用前）</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsColLastActivity">最終アクティビティ（適用前）</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsColAppliedPlaytime">適用したプレイ時間</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsColAppliedPlayCount">適用したプレイ回数</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsRestore">復元</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsRestoreTooltip">選択したスナップショットから Playnite のプレイ時間 / プレイ回数 / 最終アクティビティを復元</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsRestoreConfirmTitle">Playnite のプレイ時間を復元しますか？</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsRestoreConfirm">{1} に取得したスナップショットから、{0} のプレイ時間 / プレイ回数 / 最終アクティビティを復元しますか？</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsRestoreOk">Playnite の値を復元しました。</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsRestoreFail">復元に失敗しました。</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsExport">エクスポート</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsExportTooltip">選択したスナップショットを JSON 形式でエクスポート</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsExportFail">エクスポートに失敗しました。</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsView">表示</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsViewTooltip">選択したスナップショットの JSON ファイルを開く</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsRefresh">更新</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsRefreshTooltip">ディスクからスナップショットを再読み込み</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsOpenFolder">フォルダーを開く</sys:String>
+    <sys:String x:Key="LOCGaMismatchSnapshotsOpenFolderTooltip">ローカルのスナップショットフォルダーを開く</sys:String>
 
     <!-- ==================== GameActivityViewSingle — dual playtime ==================== -->
 
@@ -101,6 +132,7 @@ Playnite のクラッシュ後に作成された可能性があります。
     <sys:String x:Key="LOCGaSessionCount">セッション数</sys:String>
     <sys:String x:Key="LOCGaSessionPlayed">プレイ済みセッション</sys:String>
     <sys:String x:Key="LOCGaGaToPlaynite">Playnite データを GameActivity データで上書き</sys:String>
+    <sys:String x:Key="LOCGaGaToPlayniteWithCount">Playnite のデータを GameActivity のデータで上書き（{0}）</sys:String>
     <sys:String x:Key="LOCGaPlayniteToGa">GameActivity データを Playnite データで上書き</sys:String>
     <sys:String x:Key="LOCGaPlayniteToGaWarning">この操作は元に戻せません。Playnite のプレイ回数とプレイ時間が、GameActivity のデータで上書きされます。</sys:String>
 
@@ -114,18 +146,25 @@ Playnite のクラッシュ後に作成された可能性があります。
     <!-- ==================== Settings ==================== -->
 
     <!-- Settings shell / Monitoring nav -->
-    <sys:String x:Key="LOCGameActivityMonitoringTab">Monitoring</sys:String>
-    <sys:String x:Key="LOCGameActivitySettingsNavLogging">Session logging</sys:String>
-    <sys:String x:Key="LOCGameActivitySettingsNavThresholds">Thresholds</sys:String>
-    <sys:String x:Key="LOCGameActivitySettingsNavWarnings">End-of-session warnings</sys:String>
-    <sys:String x:Key="LOCGameActivitySettingsNavAlarm">In-game alarm</sys:String>
-    <sys:String x:Key="LOCGameActivitySettingsNavDisplayNavigation">Title bar and sidebar</sys:String>
-    <sys:String x:Key="LOCGameActivitySettingsNavDisplayControls">Controls</sys:String>
-    <sys:String x:Key="LOCGameActivitySettingsThresholdsHelp">These thresholds are shared by charts, end-of-session warnings, and the in-game alarm. Set a value to 0 to disable that indicator.</sys:String>
-    <sys:String x:Key="LOCGameActivitySettingsWarningsUsesThresholds">Uses the thresholds defined under Monitoring → Thresholds.</sys:String>
-    <sys:String x:Key="LOCGameActivitySettingsAlarmUsesThresholds">Uses the thresholds defined under Monitoring → Thresholds. Hardware providers can be configured when the alarm is enabled (even if session logging is off).</sys:String>
-    <sys:String x:Key="LOCGameActivitySettingsProvidersGateHelp">Editable when session logging or the in-game alarm is enabled. Disable both to leave providers inactive.</sys:String>
-    <sys:String x:Key="LOCGameActivitySettingsLoggingProvidersNote">Configure hardware providers under Monitoring → Hardware monitoring providers. Providers are also available when the in-game alarm is on.</sys:String>
+    <sys:String x:Key="LOCGameActivitySettingsDisplayTab">表示</sys:String>
+    <sys:String x:Key="LOCGameActivityChartColor">グラフの色</sys:String>
+    <sys:String x:Key="LOCGameActivityChartColorReset">チャートの色を既定値に戻す</sys:String>
+    <sys:String x:Key="LOCGameActivitySettingsChartOptionsHelp">チャートで最近のセッションをグループ化する方法や、日別チャートで割合の小さいゲームを「その他」にまとめる方法を設定します。</sys:String>
+    <sys:String x:Key="LOCGameActivitySettingsStoreColorsHeader">ソースとプラットフォームの色</sys:String>
+    <sys:String x:Key="LOCGameActivitySettingsStoreColorsDisabledHelp">「異なるライブラリ間でプレイ時間を統合」が有効な場合は無効になります（一般）。ソースとプラットフォームの色やアイコンを編集するには、そのオプションを無効にしてください。</sys:String>
+    <sys:String x:Key="LOCGameActivityMonitoringTab">監視</sys:String>
+    <sys:String x:Key="LOCGameActivitySettingsNavLogging">セッションログ</sys:String>
+    <sys:String x:Key="LOCGameActivitySettingsNavThresholds">しきい値</sys:String>
+    <sys:String x:Key="LOCGameActivitySettingsNavWarnings">セッション終了時の警告</sys:String>
+    <sys:String x:Key="LOCGameActivitySettingsNavAlarm">ゲーム内アラーム</sys:String>
+    <sys:String x:Key="LOCGameActivitySettingsNavDisplayNavigation">タイトルバーとサイドバー</sys:String>
+    <sys:String x:Key="LOCGameActivitySettingsNavDisplayControls">コントロール</sys:String>
+    <sys:String x:Key="LOCGameActivitySettingsChartOptionsHeader">グラフのオプション</sys:String>
+    <sys:String x:Key="LOCGameActivitySettingsThresholdsHelp">これらのしきい値は、チャート、セッション終了時の警告、ゲーム内アラームで共通して使用されます。値を 0 に設定すると、そのインジケーターが無効になります。</sys:String>
+    <sys:String x:Key="LOCGameActivitySettingsWarningsUsesThresholds">「監視」→「しきい値」で定義したしきい値を使用します。</sys:String>
+    <sys:String x:Key="LOCGameActivitySettingsAlarmUsesThresholds">「監視」→「しきい値」で定義したしきい値を使用します。アラームが有効な場合は、（セッションログが無効でも）ハードウェアプロバイダーを設定できます。</sys:String>
+    <sys:String x:Key="LOCGameActivitySettingsProvidersGateHelp">セッションログまたはゲーム内アラームが有効な場合に編集できます。両方を無効にすると、プロバイダーは無効のままになります。</sys:String>
+    <sys:String x:Key="LOCGameActivitySettingsLoggingProvidersNote">「監視」→「ハードウェア監視プロバイダー」でハードウェアプロバイダーを設定します。ゲーム内アラームが有効な場合も、プロバイダーを使用できます。</sys:String>
 
     <!-- Logging -->
     <sys:String x:Key="LOCGameActivityActiveLog">ログ記録を有効にする</sys:String>
@@ -176,32 +215,32 @@ Playnite のクラッシュ後に作成された可能性があります。
 
     <!-- Warnings -->
     <sys:String x:Key="LOCGameActivityActiveWarning">警告を有効にする</sys:String>
-    <sys:String x:Key="LOCGameActivityEnableWarningToolTip">Displays an end-of-session warning when defined thresholds are exceeded. Chart warm coloring uses the same thresholds independently (value &gt; 0).</sys:String>
+    <sys:String x:Key="LOCGameActivityEnableWarningToolTip">定義したしきい値を超えた場合、セッション終了時に警告を表示します。チャートの暖色表示でも、同じしきい値が個別に使用されます（値 &gt; 0）。</sys:String>
     <sys:String x:Key="LOCGameActivityMinFps">最小 FPS</sys:String>
     <sys:String x:Key="LOCGameActivityMaxCpuTemp">最大 CPU 温度</sys:String>
     <sys:String x:Key="LOCGameActivityMaxGpuTemp">最大 GPU 温度</sys:String>
     <sys:String x:Key="LOCGameActivityMaxCpuUsage">最大 CPU 使用率</sys:String>
     <sys:String x:Key="LOCGameActivityMaxGpuUsage">最大 GPU 使用率</sys:String>
     <sys:String x:Key="LOCGameActivityMaxRamUsage">最大 RAM 使用率</sys:String>
-    <sys:String x:Key="LOCGameActivityMaxCpuPower">Max CPU W</sys:String>
-    <sys:String x:Key="LOCGameActivityMaxGpuPower">Max GPU W</sys:String>
+    <sys:String x:Key="LOCGameActivityMaxCpuPower">最大 CPU W</sys:String>
+    <sys:String x:Key="LOCGameActivityMaxGpuPower">最大 GPU W</sys:String>
 
     <!-- In-game alarm -->
-    <sys:String x:Key="LOCGameActivityActiveAlarm">Enable in-game alarm</sys:String>
-    <sys:String x:Key="LOCGameActivityEnableAlarmToolTip">Checks thresholds during play (independent of session logging) and can show a toast and/or play a sound.</sys:String>
-    <sys:String x:Key="LOCGameActivityAlarmInterval">Alarm check interval</sys:String>
-    <sys:String x:Key="LOCGameActivityAlarmEnableToast">Show toast</sys:String>
-    <sys:String x:Key="LOCGameActivityAlarmEnableSound">Play sound</sys:String>
-    <sys:String x:Key="LOCGameActivityAlarmToastCorner">Toast corner</sys:String>
-    <sys:String x:Key="LOCGameActivityAlarmToastCornerBottomRight">Bottom right</sys:String>
-    <sys:String x:Key="LOCGameActivityAlarmToastCornerBottomLeft">Bottom left</sys:String>
-    <sys:String x:Key="LOCGameActivityAlarmToastCornerTopRight">Top right</sys:String>
-    <sys:String x:Key="LOCGameActivityAlarmToastCornerTopLeft">Top left</sys:String>
-    <sys:String x:Key="LOCGameActivityAlarmToastDuration">Toast duration (seconds)</sys:String>
-    <sys:String x:Key="LOCGameActivityAlarmToastOpacity">Toast opacity (%)</sys:String>
-    <sys:String x:Key="LOCGameActivityAlarmToastTitle">Hardware alert</sys:String>
-    <sys:String x:Key="LOCGameActivityAlarmPreview">Test alarm</sys:String>
-    <sys:String x:Key="LOCGameActivityAlarmPreviewToolTip">Shows a sample toast with the current corner, duration and opacity. Plays a sound if Play sound is enabled.</sys:String>
+    <sys:String x:Key="LOCGameActivityActiveAlarm">ゲーム内アラームを有効にする</sys:String>
+    <sys:String x:Key="LOCGameActivityEnableAlarmToolTip">プレイ中にしきい値をチェックし（セッションログとは独立）、トーストを表示したり、サウンドを再生したりできます。</sys:String>
+    <sys:String x:Key="LOCGameActivityAlarmInterval">アラームのチェック間隔</sys:String>
+    <sys:String x:Key="LOCGameActivityAlarmEnableToast">トーストを表示</sys:String>
+    <sys:String x:Key="LOCGameActivityAlarmEnableSound">サウンドを再生</sys:String>
+    <sys:String x:Key="LOCGameActivityAlarmToastCorner">トーストの表示位置</sys:String>
+    <sys:String x:Key="LOCGameActivityAlarmToastCornerBottomRight">右下</sys:String>
+    <sys:String x:Key="LOCGameActivityAlarmToastCornerBottomLeft">左下</sys:String>
+    <sys:String x:Key="LOCGameActivityAlarmToastCornerTopRight">右上</sys:String>
+    <sys:String x:Key="LOCGameActivityAlarmToastCornerTopLeft">左上</sys:String>
+    <sys:String x:Key="LOCGameActivityAlarmToastDuration">トーストの表示時間（秒）</sys:String>
+    <sys:String x:Key="LOCGameActivityAlarmToastOpacity">トーストの不透明度（%）</sys:String>
+    <sys:String x:Key="LOCGameActivityAlarmToastTitle">ハードウェア警告</sys:String>
+    <sys:String x:Key="LOCGameActivityAlarmPreview">アラームをテスト</sys:String>
+    <sys:String x:Key="LOCGameActivityAlarmPreviewToolTip">現在の表示位置、表示時間、不透明度でサンプルのトーストを表示します。「サウンドを再生」が有効な場合は、サウンドも再生します。</sys:String>
 
     <!-- Playtime -->
     <sys:String x:Key="LOCGameActivityCumulPlaytimeSession">チャート上でセッション間のプレイ時間を統合</sys:String>
@@ -259,6 +298,10 @@ Playnite のクラッシュ後に作成された可能性があります。
     <sys:String x:Key="LOCGameActivityTime">時間</sys:String>
     <sys:String x:Key="LOCGameActivityLog">ログ</sys:String>
     <sys:String x:Key="LOCGameActivityTimeTitle">日ごとの合計時間</sys:String>
+    <sys:String x:Key="LOCGameActivityDayChartTotal">合計</sys:String>
+    <sys:String x:Key="LOCGameActivityDayChartByGame">ゲーム別</sys:String>
+    <sys:String x:Key="LOCGameActivityDayChartByGameDisabledTooltip">ゲーム別の積み上げ表示は、62 日以内の期間でのみ利用できます。</sys:String>
+    <sys:String x:Key="LOCGameActivityDayChartOthersMinPercent">日別チャート — 期間内のプレイ時間に占める割合がこの % 未満のゲームを「その他」にまとめる（ゲーム数が 10 本を超える場合のみ、上位 10 本を表示）</sys:String>
     <sys:String x:Key="LOCGameActivityLogTitle">最後のセッションの詳細</sys:String>
     <sys:String x:Key="LOCGameActivityLogTitleDate">セッションの詳細</sys:String>
     <sys:String x:Key="LOCGameActivityLvGamesLastActivity">最後のセッション</sys:String>
@@ -309,6 +352,7 @@ Playnite のクラッシュ後に作成された可能性があります。
     <!-- =================== PluginChartLog ==================== -->
 
     <!-- Sensor short labels (filter bar checkboxes) -->
+    <sys:String x:Key="LOCGameActivityLabelOs">OS</sys:String>
     <sys:String x:Key="LOCGameActivityLabelCpu">CPU</sys:String>
     <sys:String x:Key="LOCGameActivityLabelGpu">GPU</sys:String>
     <sys:String x:Key="LOCGameActivityLabelRam">RAM</sys:String>
@@ -324,7 +368,6 @@ Playnite のクラッシュ後に作成された可能性があります。
 
     <!-- Group header labels for the two filter bar rows -->
     <sys:String x:Key="LOCGameActivityGroupUsage">使用率</sys:String>
-    <sys:String x:Key="LOCGameActivitySaveChartSeries">系列の選択を保存</sys:String>
     <sys:String x:Key="LOCGameActivityGroupTempPower">温度 / 消費電力</sys:String>
     <sys:String x:Key="LOCGameActivityGroupLogSensors">温度 / 消費電力 / FPS Low</sys:String>
 
@@ -360,5 +403,12 @@ Playnite のクラッシュ後に作成された可能性があります。
 
     <!-- Temporary workaround until Playnite supports cross-extension data sharing -->
     <sys:String x:Key="LOCGameActivitySubstPlayStateTime">PlayState の一時停止時間をセッション時間から差し引く</sys:String>
+
+
+    <!-- ==================== Configuration — Source / Platform icons ==================== -->
+
+    <sys:String x:Key="LOCGameActivityStoreColorEditColor">チャートの色を編集</sys:String>
+    <sys:String x:Key="LOCGameActivityStoreColorPickIcon">カスタムアイコン画像を選択</sys:String>
+    <sys:String x:Key="LOCGameActivityStoreColorResetIcon">既定のアイコンに戻す（カスタムファイルを削除）</sys:String>
 
 </ResourceDictionary>
