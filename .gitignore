@@ -28,6 +28,9 @@ graphify-out/
 # rumdl (markdown linter cache)
 .rumdl_cache/
 
+# jscpd (baseline cache rebuilt from HEAD by --changed)
+.jscpd-baseline.json
+
 # Playnite plugin
 [Originals]/
 
