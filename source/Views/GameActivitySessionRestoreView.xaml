@@ -1,0 +1,218 @@
+<UserControl x:Class="GameActivity.Views.GameActivitySessionRestoreView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:vm="clr-namespace:GameActivity.ViewModels"
+             xmlns:controlsShared="clr-namespace:CommonPluginsShared.Controls"
+             xmlns:converters="clr-namespace:CommonPlayniteShared.Converters"
+             xmlns:convertersShared="clr-namespace:CommonPluginsShared.Converters"
+             xmlns:commands="clr-namespace:CommonPluginsShared.Commands"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance vm:GameActivitySessionRestoreViewModel}"
+             d:DesignHeight="560" d:DesignWidth="980"
+             Background="{DynamicResource WindowBackgourndBrush}">
+    <UserControl.Resources>
+        <converters:PlayTimeToStringConverter x:Key="PlayTimeToStringConverter" />
+        <convertersShared:LocalDateTimeConverter x:Key="LocalDateTimeConverter" />
+        <Style TargetType="{x:Type CheckBox}" BasedOn="{StaticResource CompactCheckBox}" />
+        <!-- Selected ListView rows use GlyphBrush as fill; keep the row checkbox contrasting. -->
+        <Style x:Key="RestoreRowCheckBox" TargetType="CheckBox" BasedOn="{StaticResource CompactCheckBox}">
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Margin" Value="0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <Grid Width="16" Height="16" VerticalAlignment="Center" HorizontalAlignment="Center">
+                            <Border x:Name="Box"
+                                    BorderBrush="{DynamicResource NormalBorderBrush}"
+                                    BorderThickness="1.5"
+                                    Background="Transparent"
+                                    CornerRadius="2" />
+                            <Path x:Name="CheckMark"
+                                  Data="M2,7 L6,11 L14,3"
+                                  Stroke="{DynamicResource GlyphBrush}"
+                                  StrokeThickness="2"
+                                  Visibility="Collapsed"
+                                  Margin="1" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource GlyphBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="CheckMark" Property="Visibility" Value="Visible" />
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource GlyphBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource TextBrushDarker}" />
+                                <Setter TargetName="CheckMark" Property="Stroke" Value="{DynamicResource TextBrushDarker}" />
+                            </Trigger>
+                            <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType={x:Type ListViewItem}}}" Value="True">
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource TextBrushDark}" />
+                                <Setter TargetName="CheckMark" Property="Stroke" Value="{DynamicResource TextBrushDark}" />
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Border Style="{DynamicResource TopSeparatorBorder}" Margin="0,8,0,0">
+        <DockPanel LastChildFill="True" Margin="10">
+            <Border DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                <DockPanel LastChildFill="False" Margin="0,6,0,0">
+                    <Button DockPanel.Dock="Right"
+                            Content="{DynamicResource LOCCloseLabel}"
+                            Style="{DynamicResource SecondaryButton}"
+                            Command="{x:Static commands:CommandsWindows.CloseHostWindow}"
+                            CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                    <Button DockPanel.Dock="Right"
+                            Style="{DynamicResource PrimaryButton}"
+                            Margin="0,0,8,0"
+                            Content="{DynamicResource LOCGameActivitySessionRestoreApply}"
+                            Command="{Binding RestoreCommand}" />
+                    <Button DockPanel.Dock="Left"
+                            Style="{DynamicResource SecondaryButton}"
+                            Content="{DynamicResource LOCGameActivitySessionRestoreSelectMissing}"
+                            Command="{Binding SelectMissingCommand}" />
+                    <Button DockPanel.Dock="Left"
+                            Style="{DynamicResource SecondaryButton}"
+                            Margin="8,0,0,0"
+                            Content="{DynamicResource LOCGameActivitySessionRestoreClearSelection}"
+                            Command="{Binding ClearSelectionCommand}" />
+                </DockPanel>
+            </Border>
+
+            <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                <TextBlock Style="{DynamicResource BaseTextBlockStyle}"
+                           TextWrapping="Wrap"
+                           Text="{DynamicResource LOCGameActivitySessionRestoreHint}" />
+                <TextBlock Style="{DynamicResource BaseTextBlockStyle}"
+                           Foreground="{DynamicResource TextBrushDarker}"
+                           Margin="0,4,0,0"
+                           Text="{Binding SourceLabel}" />
+
+                <DockPanel Margin="0,10,0,0">
+                    <Label DockPanel.Dock="Left"
+                           Content="{DynamicResource LOCGameActivitySessionRestoreFilterGame}"
+                           VerticalAlignment="Center" />
+                    <ComboBox MinWidth="240"
+                              Margin="8,0,16,0"
+                              HorizontalAlignment="Left"
+                              ItemsSource="{Binding GameFilters}"
+                              DisplayMemberPath="GameName"
+                              SelectedItem="{Binding SelectedGameFilter}" />
+                    <CheckBox DockPanel.Dock="Left"
+                              VerticalAlignment="Center"
+                              IsChecked="{Binding HideIdentical}">
+                        <Label Content="{DynamicResource LOCGameActivitySessionRestoreHideIdentical}" />
+                    </CheckBox>
+                </DockPanel>
+
+                <CheckBox Margin="0,8,0,0" IsChecked="{Binding ApplyToPlaynite}">
+                    <Label Content="{DynamicResource LOCGameActivitySessionRestoreApplyPlaynite}" />
+                </CheckBox>
+                <CheckBox Margin="0,6,0,0"
+                          IsChecked="{Binding RestoreConfigurations}"
+                          Visibility="{Binding ConfigurationsVisibility}">
+                    <Label Content="{DynamicResource LOCGameActivitySessionRestoreConfigurations}" />
+                </CheckBox>
+            </StackPanel>
+
+            <Grid>
+                <controlsShared:ListViewExtend Style="{StaticResource {x:Type ListView}}"
+                                               ItemsSource="{Binding VisibleRows}"
+                                               SelectionMode="Single"
+                                               BorderThickness="1"
+                                               BorderBrush="{DynamicResource NormalBorderBrush}"
+                                               Background="{DynamicResource ControlBackgroundBrush}"
+                                               Foreground="{DynamicResource TextBrush}"
+                                               ColumnManagementMenuEnable="False"
+                                               SortingEnable="True"
+                                               SortingDefaultDataName="DateSession"
+                                               SortingSortDirection="Descending">
+                    <ListView.View>
+                        <GridView>
+                            <GridViewColumn Width="40">
+                                <GridViewColumnHeader Content="{DynamicResource LOCGameActivitySessionRestoreColSelect}" />
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <CheckBox Style="{StaticResource RestoreRowCheckBox}"
+                                                  IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                  IsEnabled="{Binding CanSelect}"
+                                                  HorizontalAlignment="Center"
+                                                  VerticalAlignment="Center" />
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                            <GridViewColumn Width="160"
+                                            controlsShared:ListViewColumnOptions.SortMemberPath="GameName">
+                                <GridViewColumnHeader Content="{DynamicResource LOCGameNameTitle}" />
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding GameName}"
+                                                   Style="{DynamicResource BaseTextBlockStyle}"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   Padding="8,6" />
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                            <GridViewColumn Width="110"
+                                            controlsShared:ListViewColumnOptions.SortMemberPath="StatusLabel">
+                                <GridViewColumnHeader Content="{DynamicResource LOCGameActivitySessionRestoreColStatus}" />
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding StatusLabel}"
+                                                   Style="{DynamicResource BaseTextBlockStyle}"
+                                                   Padding="8,6" />
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                            <GridViewColumn Width="160"
+                                            controlsShared:ListViewColumnOptions.SortMemberPath="DateSession">
+                                <GridViewColumnHeader Content="{DynamicResource LOCGameActivitySessionRestoreColDate}" />
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding DateSession, Converter={StaticResource LocalDateTimeConverter}}"
+                                                   Style="{DynamicResource BaseTextBlockStyle}"
+                                                   Padding="8,6" />
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                            <GridViewColumn Width="120"
+                                            controlsShared:ListViewColumnOptions.SortMemberPath="SourceElapsedSeconds">
+                                <GridViewColumnHeader Content="{DynamicResource LOCGameActivitySessionRestoreColSource}" />
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding SourceElapsedSeconds, Converter={StaticResource PlayTimeToStringConverter}}"
+                                                   Style="{DynamicResource BaseTextBlockStyle}"
+                                                   Padding="8,6" />
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                            <GridViewColumn Width="120"
+                                            controlsShared:ListViewColumnOptions.SortMemberPath="LocalElapsedSeconds">
+                                <GridViewColumnHeader Content="{DynamicResource LOCGameActivitySessionRestoreColLocal}" />
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding LocalElapsedSeconds, Converter={StaticResource PlayTimeToStringConverter}}"
+                                                   Style="{DynamicResource BaseTextBlockStyle}"
+                                                   Padding="8,6" />
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                        </GridView>
+                    </ListView.View>
+                </controlsShared:ListViewExtend>
+
+                <TextBlock Style="{DynamicResource BaseTextBlockStyle}"
+                           Text="{DynamicResource LOCGameActivitySessionRestoreEmpty}"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           Visibility="{Binding EmptyStateVisibility}" />
+            </Grid>
+        </DockPanel>
+    </Border>
+</UserControl>

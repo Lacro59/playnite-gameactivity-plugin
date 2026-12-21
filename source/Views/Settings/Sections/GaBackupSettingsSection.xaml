@@ -1,0 +1,210 @@
+<UserControl x:Class="GameActivity.Views.GaBackupSettingsSection"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:vm="clr-namespace:GameActivity.ViewModels"
+             xmlns:controlsShared="clr-namespace:CommonPluginsShared.Controls"
+             xmlns:convertersShared="clr-namespace:CommonPluginsShared.Converters"
+             xmlns:playnitecontrols="clr-namespace:CommonPluginsControls.PlayniteControls"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance vm:GaBackupSettingsSectionViewModel}">
+    <UserControl.Resources>
+        <convertersShared:LocalDateTimeConverter x:Key="LocalDateTimeConverter" />
+        <Style TargetType="{x:Type CheckBox}" BasedOn="{StaticResource CompactCheckBox}" />
+    </UserControl.Resources>
+
+    <DockPanel Margin="0,20,0,0">
+        <StackPanel DockPanel.Dock="Top">
+            <TextBlock Style="{DynamicResource BaseTextBlockStyle}"
+                       TextWrapping="Wrap"
+                       Text="{DynamicResource LOCGameActivityBackupDescription}" />
+
+            <CheckBox IsChecked="{Binding Settings.AutoBackupEnabled}" Margin="0,15,0,0">
+                <Label Content="{DynamicResource LOCGameActivityBackupEnabled}" />
+            </CheckBox>
+
+            <DockPanel Margin="0,12,0,0">
+                <Label DockPanel.Dock="Left"
+                       Content="{DynamicResource LOCGameActivityBackupFrequency}"
+                       VerticalAlignment="Center" />
+                <ComboBox MinWidth="220"
+                          HorizontalAlignment="Left"
+                          Margin="12,0,0,0"
+                          ItemsSource="{Binding Frequencies}"
+                          DisplayMemberPath="Label"
+                          SelectedValuePath="Value"
+                          SelectedValue="{Binding Settings.AutoBackupFrequency}"
+                          IsEnabled="{Binding Settings.AutoBackupEnabled}" />
+            </DockPanel>
+
+            <DockPanel Margin="0,12,0,0">
+                <Label DockPanel.Dock="Left"
+                       Content="{DynamicResource LOCGameActivityBackupRetention}"
+                       VerticalAlignment="Center" />
+                <playnitecontrols:NumericBox Width="50"
+                                             Margin="12,0,0,0"
+                                             HorizontalAlignment="Left"
+                                             MinLongValue="1"
+                                             MaxLongValue="99"
+                                             LongValue="{Binding AutoBackupMaxCount}" />
+            </DockPanel>
+
+            <DockPanel Margin="0,12,0,0">
+                <Label DockPanel.Dock="Left"
+                       Content="{DynamicResource LOCGameActivityBackupDirectory}"
+                       VerticalAlignment="Center" />
+                <Button DockPanel.Dock="Right"
+                        Margin="8,0,0,0"
+                        Style="{DynamicResource SecondaryButton}"
+                        Content="{DynamicResource LOCGameActivityBackupResetFolder}"
+                        Command="{Binding ResetFolderCommand}" />
+                <Button DockPanel.Dock="Right"
+                        Margin="8,0,0,0"
+                        Style="{DynamicResource SecondaryButton}"
+                        Content="{DynamicResource LOCBrowse}"
+                        Command="{Binding BrowseFolderCommand}" />
+                <TextBox Text="{Binding Settings.AutoBackupDirectory, UpdateSourceTrigger=PropertyChanged}"
+                         VerticalAlignment="Center"
+                         ToolTip="{DynamicResource LOCGameActivityBackupDirectoryHint}" />
+            </DockPanel>
+
+            <TextBlock Margin="0,6,0,0"
+                       Style="{DynamicResource BaseTextBlockStyle}"
+                       Foreground="{DynamicResource TextBrushDarker}"
+                       Text="{Binding ResolvedBackupDirectory}"
+                       TextTrimming="CharacterEllipsis" />
+
+            <DockPanel Margin="0,8,0,0">
+                <Label DockPanel.Dock="Left"
+                       Content="{DynamicResource LOCGameActivityBackupLastDate}"
+                       VerticalAlignment="Center" />
+                <TextBlock Style="{DynamicResource BaseTextBlockStyle}"
+                           VerticalAlignment="Center"
+                           Margin="8,0,0,0"
+                           Text="{Binding LastBackupLocal, Converter={StaticResource LocalDateTimeConverter}, TargetNullValue={StaticResource LOCCommonNoData}}" />
+            </DockPanel>
+
+            <DockPanel Margin="0,16,0,8">
+                <TextBlock DockPanel.Dock="Left"
+                           Style="{DynamicResource SectionHeaderText}"
+                           Text="{DynamicResource LOCGameActivityBackupList}"
+                           VerticalAlignment="Center" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Style="{DynamicResource SecondaryButton}"
+                            Margin="0,0,8,0"
+                            Content="{DynamicResource LOCGameActivityBackupRefresh}"
+                            Command="{Binding RefreshCommand}" />
+                    <Button Style="{DynamicResource SecondaryButton}"
+                            Margin="0,0,8,0"
+                            Content="{DynamicResource LOCGameActivityBackupOpenFolder}"
+                            Command="{Binding OpenFolderCommand}" />
+                    <Button Style="{DynamicResource SecondaryButton}"
+                            Margin="0,0,8,0"
+                            Content="{DynamicResource LOCGameActivityBackupNow}"
+                            Command="{Binding BackupNowCommand}" />
+                    <Button Style="{DynamicResource SecondaryButton}"
+                            Margin="0,0,8,0"
+                            Content="{DynamicResource LOCGameActivityBackupCompare}"
+                            Command="{Binding CompareCommand}" />
+                    <Button Style="{DynamicResource WarningButton}"
+                            Content="{DynamicResource LOCRemoveLabel}"
+                            Command="{Binding DeleteCommand}" />
+                </StackPanel>
+            </DockPanel>
+        </StackPanel>
+
+        <Grid>
+            <controlsShared:ListViewExtend Style="{StaticResource {x:Type ListView}}"
+                                           ItemsSource="{Binding Backups}"
+                                           SelectedItem="{Binding SelectedBackup}"
+                                           SelectionMode="Single"
+                                           BorderThickness="1"
+                                           BorderBrush="{DynamicResource NormalBorderBrush}"
+                                           Background="{DynamicResource ControlBackgroundBrush}"
+                                           Foreground="{DynamicResource TextBrush}"
+                                           ColumnManagementMenuEnable="False"
+                                           SortingEnable="True"
+                                           SortingDefaultDataName="CreatedAtUtc"
+                                           SortingSortDirection="Descending">
+                <ListView.View>
+                    <GridView>
+                        <GridViewColumn Width="160"
+                                        controlsShared:ListViewColumnOptions.SortMemberPath="CreatedAtUtc">
+                            <GridViewColumnHeader Content="{DynamicResource LOCGameActivityBackupColDate}" />
+                            <GridViewColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding CreatedAtUtc, Converter={StaticResource LocalDateTimeConverter}}"
+                                               Style="{DynamicResource BaseTextBlockStyle}"
+                                               Padding="8,6" />
+                                </DataTemplate>
+                            </GridViewColumn.CellTemplate>
+                        </GridViewColumn>
+                        <GridViewColumn Width="110"
+                                        controlsShared:ListViewColumnOptions.SortMemberPath="KindLabel">
+                            <GridViewColumnHeader Content="{DynamicResource LOCGameActivityBackupColKind}" />
+                            <GridViewColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding KindLabel}"
+                                               Style="{DynamicResource BaseTextBlockStyle}"
+                                               Padding="8,6" />
+                                </DataTemplate>
+                            </GridViewColumn.CellTemplate>
+                        </GridViewColumn>
+                        <GridViewColumn Width="70"
+                                        controlsShared:ListViewColumnOptions.SortMemberPath="GameCount">
+                            <GridViewColumnHeader Content="{DynamicResource LOCGameActivityBackupColGames}" />
+                            <GridViewColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding GameCount}"
+                                               Style="{DynamicResource BaseTextBlockStyle}"
+                                               Padding="8,6" />
+                                </DataTemplate>
+                            </GridViewColumn.CellTemplate>
+                        </GridViewColumn>
+                        <GridViewColumn Width="80"
+                                        controlsShared:ListViewColumnOptions.SortMemberPath="SessionCount">
+                            <GridViewColumnHeader Content="{DynamicResource LOCGameActivityBackupColSessions}" />
+                            <GridViewColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding SessionCount}"
+                                               Style="{DynamicResource BaseTextBlockStyle}"
+                                               Padding="8,6" />
+                                </DataTemplate>
+                            </GridViewColumn.CellTemplate>
+                        </GridViewColumn>
+                        <GridViewColumn Width="80"
+                                        controlsShared:ListViewColumnOptions.SortMemberPath="FileSizeBytes">
+                            <GridViewColumnHeader Content="{DynamicResource LOCCommonDbMaintenanceColSize}" />
+                            <GridViewColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding FileSizeDisplay}"
+                                               Style="{DynamicResource BaseTextBlockStyle}"
+                                               Padding="8,6" />
+                                </DataTemplate>
+                            </GridViewColumn.CellTemplate>
+                        </GridViewColumn>
+                        <GridViewColumn Width="260"
+                                        controlsShared:ListViewColumnOptions.SortMemberPath="FileName">
+                            <GridViewColumnHeader Content="{DynamicResource LOCGameActivityBackupColFile}" />
+                            <GridViewColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding FileName}"
+                                               Style="{DynamicResource BaseTextBlockStyle}"
+                                               TextTrimming="CharacterEllipsis"
+                                               Padding="8,6" />
+                                </DataTemplate>
+                            </GridViewColumn.CellTemplate>
+                        </GridViewColumn>
+                    </GridView>
+                </ListView.View>
+            </controlsShared:ListViewExtend>
+
+            <TextBlock Style="{DynamicResource BaseTextBlockStyle}"
+                       Text="{DynamicResource LOCGameActivityBackupEmpty}"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       Visibility="{Binding EmptyStateVisibility}" />
+        </Grid>
+    </DockPanel>
+</UserControl>

@@ -1,6 +1,7 @@
 using CommonPlayniteShared.Common;
 using CommonPluginsShared;
 using CommonPluginsShared.Extensions;
+using CommonPluginsShared.SystemInfo;
 using GameActivity.Models;
 using Playnite.SDK;
 using Playnite.SDK.Data;
@@ -14,6 +15,7 @@ using System.Reflection;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Windows;
 
 namespace GameActivity.Services
 {
@@ -110,7 +112,9 @@ namespace GameActivity.Services
 						return null;
 					}
 
-					backupDirectory = ResolveBackupDirectory();
+					GameActivitySettings persistedSettings = LoadPersistedSettings();
+					backupDirectory = ResolveBackupDirectory(persistedSettings);
+					Common.LogDebug($"[SessionBackup][create] kind={kind} directory={backupDirectory} maxCount={persistedSettings?.AutoBackupMaxCount}");
 					FileSystem.CreateDirectory(backupDirectory);
 					CleanupIncompleteArchives(backupDirectory);
 
@@ -138,7 +142,8 @@ namespace GameActivity.Services
 					File.Move(tempPath, archivePath);
 					tempPath = null;
 
-					PurgeOldArchives(backupDirectory, PluginDatabase.PluginSettings.AutoBackupMaxCount, kind);
+					int maxCount = persistedSettings?.AutoBackupMaxCount ?? PluginDatabase.PluginSettings.AutoBackupMaxCount;
+					PurgeOldArchives(backupDirectory, maxCount, kind);
 					if (kind != SessionBackupKind.PreRestore)
 					{
 						UpdateLastBackupDate(createdAtUtc);
@@ -158,7 +163,8 @@ namespace GameActivity.Services
 		}
 
 		/// <summary>
-		/// Lists archives in the backup folder, newest first, using only <c>manifest.json</c>.
+		/// Lists archives in the persisted backup folder, newest first, using only <c>manifest.json</c>.
+		/// Unsaved settings edits are ignored until the next Save.
 		/// </summary>
 		/// <returns>Archive descriptors; empty when the folder is missing or unreadable.</returns>
 		public static IList<SessionBackupInfo> ListBackups()
@@ -192,7 +198,7 @@ namespace GameActivity.Services
 				List<SessionBackupInfo> ordered = results
 					.OrderByDescending(x => x.Manifest.CreatedAtUtc)
 					.ToList();
-				Common.LogDebug($"[SessionBackup][list] count={ordered.Count}");
+				Common.LogDebug($"[SessionBackup][list] directory={backupDirectory} count={ordered.Count}");
 				return ordered;
 			}
 			catch (Exception ex)
@@ -207,14 +213,14 @@ namespace GameActivity.Services
 		/// </summary>
 		/// <param name="archivePath">Absolute ZIP path.</param>
 		/// <param name="gameId">Optional game filter.</param>
-		/// <returns>Game records keyed by Playnite identifier.</returns>
+		/// <returns>Game records keyed by Playnite identifier, or <c>null</c> when the archive cannot be opened.</returns>
 		public static Dictionary<Guid, GameActivities> ReadGameActivities(string archivePath, Guid? gameId = null)
 		{
 			Dictionary<Guid, GameActivities> results = new Dictionary<Guid, GameActivities>();
 			if (string.IsNullOrWhiteSpace(archivePath) || !File.Exists(archivePath))
 			{
 				Logger.Warn("[SessionBackup][read] skipped reason=archive-missing");
-				return results;
+				return null;
 			}
 
 			try
@@ -256,18 +262,145 @@ namespace GameActivity.Services
 			catch (Exception ex)
 			{
 				Common.LogError(ex, false, true, PluginDatabase.PluginName);
-				return new Dictionary<Guid, GameActivities>();
+				return null;
 			}
 		}
 
 		/// <summary>
-		/// Resolves the folder that stores ZIP archives.
+		/// Deletes one archive that lives in the persisted backup folder.
+		/// </summary>
+		/// <param name="archivePath">Absolute ZIP path.</param>
+		/// <returns>True when the file was deleted.</returns>
+		public static bool DeleteBackup(string archivePath)
+		{
+			if (string.IsNullOrWhiteSpace(archivePath) || !File.Exists(archivePath))
+			{
+				Logger.Warn("[SessionBackup][delete] skipped reason=archive-missing");
+				return false;
+			}
+
+			try
+			{
+				string backupDirectory = Path.GetFullPath(ResolveBackupDirectory())
+					.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+				string fullPath = Path.GetFullPath(archivePath);
+				string fileName = Path.GetFileName(fullPath);
+				string parentDirectory = Path.GetDirectoryName(fullPath);
+				if (string.IsNullOrEmpty(parentDirectory))
+				{
+					Logger.Warn($"[SessionBackup][delete] skipped file={fileName} reason=outside-backup-folder");
+					return false;
+				}
+
+				parentDirectory = Path.GetFullPath(parentDirectory)
+					.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+				if (!string.Equals(parentDirectory, backupDirectory, StringComparison.OrdinalIgnoreCase)
+					|| !fileName.StartsWith(ArchivePrefix, StringComparison.OrdinalIgnoreCase)
+					|| !fileName.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
+				{
+					Logger.Warn($"[SessionBackup][delete] skipped file={fileName} reason=outside-backup-folder");
+					return false;
+				}
+
+				FileSystem.DeleteFileSafe(fullPath);
+				if (File.Exists(fullPath))
+				{
+					Logger.Warn($"[SessionBackup][delete] failed file={fileName} reason=still-present");
+					return false;
+				}
+
+				Logger.Info($"[SessionBackup][delete] file={fileName}");
+				return true;
+			}
+			catch (Exception ex)
+			{
+				Common.LogError(ex, false, true, PluginDatabase.PluginName);
+				return false;
+			}
+		}
+
+		/// <summary>
+		/// Extracts <c>Configurations.json</c> from an archive into the plugin user data folder.
+		/// </summary>
+		/// <param name="archivePath">Absolute ZIP path.</param>
+		/// <returns>True when the configurations file was written.</returns>
+		public static bool TryRestoreConfigurations(string archivePath)
+		{
+			if (string.IsNullOrWhiteSpace(archivePath) || !File.Exists(archivePath))
+			{
+				Logger.Warn("[SessionBackup][configurations] skipped reason=archive-missing");
+				return false;
+			}
+
+			string tempPath = null;
+			try
+			{
+				using (ZipArchive zip = ZipFile.OpenRead(archivePath))
+				{
+					ZipArchiveEntry entry = zip.GetEntry(ConfigurationsFileName);
+					if (entry == null)
+					{
+						Logger.Warn($"[SessionBackup][configurations] skipped file={Path.GetFileName(archivePath)} reason=entry-missing");
+						return false;
+					}
+
+					string destination = Path.Combine(PluginDatabase.Paths.PluginUserDataPath, ConfigurationsFileName);
+					tempPath = destination + ".tmp";
+					using (Stream input = entry.Open())
+					using (FileStream output = new FileStream(tempPath, FileMode.Create, FileAccess.Write, FileShare.None))
+					{
+						input.CopyTo(output);
+					}
+
+					if (!TryValidateConfigurationsFile(tempPath))
+					{
+						Logger.Warn($"[SessionBackup][configurations] skipped file={Path.GetFileName(archivePath)} reason=invalid-json");
+						TryDeleteFile(tempPath);
+						return false;
+					}
+
+					if (File.Exists(destination))
+					{
+						File.Replace(tempPath, destination, null);
+					}
+					else
+					{
+						File.Move(tempPath, destination);
+					}
+
+					tempPath = null;
+					PluginDatabase.ReloadSystemConfigurations();
+					Logger.Info($"[SessionBackup][configurations] restored file={Path.GetFileName(archivePath)}");
+					return true;
+				}
+			}
+			catch (Exception ex)
+			{
+				Common.LogError(ex, false, true, PluginDatabase.PluginName);
+				TryDeleteFile(tempPath);
+				return false;
+			}
+		}
+
+		/// <summary>
+		/// Resolves the folder that stores ZIP archives from the last saved settings.
+		/// Unsaved settings edits are ignored until the next Save.
 		/// Relative custom paths are rooted under the plugin user data folder.
 		/// </summary>
 		/// <returns>Absolute directory path.</returns>
 		public static string ResolveBackupDirectory()
 		{
-			string custom = PluginDatabase.PluginSettings?.AutoBackupDirectory;
+			return ResolveBackupDirectory(LoadPersistedSettings());
+		}
+
+		/// <summary>
+		/// Resolves the folder that stores ZIP archives from the supplied settings snapshot.
+		/// </summary>
+		/// <param name="settings">Settings used for the custom directory; live settings when null.</param>
+		/// <returns>Absolute directory path.</returns>
+		public static string ResolveBackupDirectory(GameActivitySettings settings)
+		{
+			string custom = settings?.AutoBackupDirectory;
 			if (!string.IsNullOrWhiteSpace(custom))
 			{
 				string trimmed = custom.Trim();
@@ -516,20 +649,93 @@ namespace GameActivity.Services
 
 		private static void UpdateLastBackupDate(DateTime createdAtUtc)
 		{
-			GameActivitySettings settings = PluginDatabase.PluginSettings;
-			if (settings == null)
+			GameActivitySettings live = PluginDatabase.PluginSettings;
+			if (live != null)
 			{
-				return;
+				live.AutoBackupLastDateUtc = createdAtUtc;
 			}
 
-			settings.AutoBackupLastDateUtc = createdAtUtc;
 			try
 			{
-				PluginDatabase.PersistSettingsAction?.Invoke();
+				PersistLastBackupDateOnUiThread(createdAtUtc);
 			}
 			catch (Exception ex)
 			{
 				Common.LogError(ex, false, false, PluginDatabase.PluginName);
+			}
+		}
+
+		/// <summary>
+		/// Persists only <see cref="GameActivitySettings.AutoBackupLastDateUtc"/> from disk settings.
+		/// Live settings may contain unsaved edits and must not be written here.
+		/// </summary>
+		private static void PersistLastBackupDateOnUiThread(DateTime createdAtUtc)
+		{
+			Action persist = () =>
+			{
+				GameActivity plugin = GameActivity.PluginInstance;
+				GameActivitySettings persisted = LoadPersistedSettings();
+				if (plugin == null || persisted == null)
+				{
+					Logger.Warn("[SessionBackup][persist] skipped reason=persisted-settings-unavailable");
+					return;
+				}
+
+				persisted.AutoBackupLastDateUtc = createdAtUtc;
+				plugin.SavePluginSettings(persisted);
+				Common.LogDebug($"[SessionBackup][persist] lastBackupUtc={createdAtUtc:o}");
+			};
+
+			System.Windows.Threading.Dispatcher dispatcher = Application.Current?.Dispatcher;
+			if (dispatcher != null && !dispatcher.CheckAccess())
+			{
+				dispatcher.Invoke(persist);
+				return;
+			}
+
+			persist();
+		}
+
+		/// <summary>
+		/// Loads the last saved settings snapshot from disk, or live settings when the file is unavailable.
+		/// </summary>
+		/// <returns>Persisted settings when readable; otherwise the live instance.</returns>
+		private static GameActivitySettings LoadPersistedSettings()
+		{
+			try
+			{
+				GameActivity plugin = GameActivity.PluginInstance;
+				if (plugin == null)
+				{
+					return PluginDatabase.PluginSettings;
+				}
+
+				GameActivitySettings persisted = plugin.LoadPluginSettings<GameActivitySettings>();
+				return persisted ?? PluginDatabase.PluginSettings;
+			}
+			catch (Exception ex)
+			{
+				Common.LogError(ex, false, false, PluginDatabase.PluginName);
+				return PluginDatabase.PluginSettings;
+			}
+		}
+
+		private static bool TryValidateConfigurationsFile(string path)
+		{
+			try
+			{
+				if (string.IsNullOrEmpty(path) || !File.Exists(path))
+				{
+					return false;
+				}
+
+				return Serialization.TryFromJsonFile(path, out List<SystemConfiguration> configurations)
+					&& configurations != null;
+			}
+			catch (Exception ex)
+			{
+				Common.LogError(ex, false, false, PluginDatabase.PluginName);
+				return false;
 			}
 		}
 

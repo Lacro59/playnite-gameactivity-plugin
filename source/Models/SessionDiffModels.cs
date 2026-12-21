@@ -82,5 +82,8 @@ namespace GameActivity.Models
 
 		/// <summary>Game identifiers whose GameActivity records were updated.</summary>
 		public List<Guid> UpdatedGameIds { get; set; } = new List<Guid>();
+
+		/// <summary>True when <c>Configurations.json</c> was restored from the source archive.</summary>
+		public bool ConfigurationsRestored { get; set; }
 	}
 }

@@ -26,6 +26,7 @@ namespace GameActivity
 		private GaConfigurationSettingsSection _configurationSection;
 		private GaExcludeTrackingSettingsSection _excludeTrackingSection;
 		private GaIgnoreMismatchSettingsSection _ignoreMismatchSection;
+		private GaBackupSettingsSection _backupSection;
 		private GaMonitoringLoggingSettingsSection _loggingSection;
 		private GaMonitoringProvidersSettingsSection _providersSection;
 		private GaMonitoringThresholdsSettingsSection _thresholdsSection;
@@ -128,6 +129,7 @@ namespace GameActivity
 			PART_TabConfiguration.Content = CreateConfigurationSection();
 			PART_TabExcludeTracking.Content = CreateExcludeTrackingSection();
 			PART_TabIgnoreMismatch.Content = CreateIgnoreMismatchSection();
+			PART_TabBackup.Content = CreateBackupSection();
 		}
 
 		private static GaSettingsMasterDetailControl CreateMasterDetailHost()
@@ -325,6 +327,18 @@ namespace GameActivity
 
 			_alarmSection = new GaMonitoringAlarmSettingsSection();
 			return _alarmSection;
+		}
+
+		private UserControl CreateBackupSection()
+		{
+			if (_backupSection != null)
+			{
+				_backupSection.RefreshBackups();
+				return _backupSection;
+			}
+
+			_backupSection = new GaBackupSettingsSection(_viewModel);
+			return _backupSection;
 		}
 	}
 }

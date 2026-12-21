@@ -3,6 +3,7 @@ using CommonPluginsShared.Interfaces;
 using CommonPluginsShared.Plugins;
 using GameActivity;
 using GameActivity.Models;
+using GameActivity.ViewModels;
 using GameActivity.Views;
 using Playnite.SDK;
 using Playnite.SDK.Models;
@@ -189,6 +190,50 @@ namespace GameActivity.Services
 				viewExtension,
 				windowOptions);
 			windowExtension.Show();
+		}
+
+		/// <summary>
+		/// Opens the session comparison and selective restore window for one ZIP archive.
+		/// </summary>
+		/// <param name="archivePath">Absolute path of the GameActivity backup archive.</param>
+		public void ShowSessionRestoreView(string archivePath)
+		{
+			GameActivitySessionRestoreViewModel viewModel = GameActivitySessionRestoreViewModel.FromZip(archivePath);
+			if (viewModel == null)
+			{
+				Logger.Warn($"[GameActivityWindows][SessionRestore] skipped file={archivePath}");
+				API.Instance.Dialogs.ShowErrorMessage(
+					ResourceProvider.GetString("LOCGameActivitySessionRestoreOpenFailed"),
+					PluginName);
+				return;
+			}
+
+			WindowOptions windowOptions = new WindowOptions
+			{
+				ShowMinimizeButton = false,
+				ShowMaximizeButton = true,
+				ShowCloseButton = true,
+				CanBeResizable = true,
+				WidthPercent = 70,
+				MaxWidth = 1400,
+				Height = 620,
+				WindowPersistenceKey = "GameActivity.SessionRestore"
+			};
+
+			try
+			{
+				GameActivitySessionRestoreView viewExtension = new GameActivitySessionRestoreView(viewModel);
+				Window windowExtension = PlayniteUiHelper.CreateExtensionWindow(
+					ResourceProvider.GetString("LOCGameActivitySessionRestoreTitle"),
+					viewExtension,
+					windowOptions);
+				Common.LogDebug($"[GameActivityWindows][SessionRestore] open file={archivePath}");
+				_ = windowExtension.ShowDialog();
+			}
+			catch (Exception ex)
+			{
+				Common.LogError(ex, false, true, PluginName);
+			}
 		}
 
 		public override void ShowPluginDataMismatch()

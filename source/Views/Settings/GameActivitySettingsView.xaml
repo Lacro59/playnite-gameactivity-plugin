@@ -28,6 +28,9 @@
         <TabItem x:Name="PART_TabIgnoreMismatch"
                  Header="{DynamicResource LOCGameActivityIgnoreMismatchTab}"/>
 
+        <TabItem x:Name="PART_TabBackup"
+                 Header="{DynamicResource LOCGameActivityBackupTab}"/>
+
         <TabItem Header="{DynamicResource LOCCommonDebugTab}">
             <settings:PluginDebugSettingsSection PluginName="GameActivity" Margin="10" />
         </TabItem>

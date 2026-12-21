@@ -1003,7 +1003,17 @@ namespace GameActivity
         /// <inheritdoc/>
         public void CancelEdit()
         {
-            Settings = _editingClone;
+            // Restore in place so theme controls keep the same PluginSettings instance.
+            CopySettingsValues(_editingClone, Settings);
+            GameActivitySettings persisted = _plugin.LoadPluginSettings<GameActivitySettings>();
+            if (Settings != null && persisted != null)
+            {
+                // Backup now persists only the last archive date; keep that stamp after Cancel.
+                Settings.AutoBackupLastDateUtc = persisted.AutoBackupLastDateUtc;
+            }
+
+            GameActivity.PluginDatabase.PluginSettings = this.Settings;
+
             GameActivitySettingsView.CancelEditingExcludeTrackingChanges();
         }
 

@@ -26,6 +26,9 @@ namespace GameActivity
     {
         public override Guid Id { get; } = Guid.Parse("afbb1a0d-04a1-4d0c-9afa-c6e42ca855b4");
 
+		/// <summary>Running plugin instance, used to load persisted settings without saving an editing clone.</summary>
+		internal static GameActivity PluginInstance { get; private set; }
+
         internal TopPanelItem TopPanelItem { get; set; }
         internal SidebarItem SidebarItem { get; set; }
         internal SidebarItemControl SidebarItemControl { get; set; }
@@ -36,6 +39,8 @@ namespace GameActivity
 
 		public GameActivity(IPlayniteAPI api) : base(api, "GameActivity")
         {
+			PluginInstance = this;
+
             // Custom theme button
             EventManager.RegisterClassHandler(typeof(Button), Button.ClickEvent, new RoutedEventHandler(OnCustomThemeButtonClick));
 

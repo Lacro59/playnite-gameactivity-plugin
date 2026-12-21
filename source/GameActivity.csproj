@@ -312,6 +312,8 @@
     <Compile Include="ViewModels\ProviderPerformanceChartsViewModel.cs" />
     <Compile Include="ViewModels\GamesDataMismatchViewModel.cs" />
     <Compile Include="ViewModels\MismatchPlaytimeSnapshotsViewModel.cs" />
+    <Compile Include="ViewModels\GaBackupSettingsSectionViewModel.cs" />
+    <Compile Include="ViewModels\GameActivitySessionRestoreViewModel.cs" />
     <Compile Include="playnite-plugincommon\CommonPluginsControls\ViewsModels\TransfertDataViewModel.cs" />
     <Compile Include="Views\GameActivityAddTime.xaml.cs">
       <DependentUpon>GameActivityAddTime.xaml</DependentUpon>
@@ -365,6 +367,9 @@
     <Compile Include="Views\Settings\Sections\GaIgnoreMismatchSettingsSection.xaml.cs">
       <DependentUpon>GaIgnoreMismatchSettingsSection.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Views\Settings\Sections\GaBackupSettingsSection.xaml.cs">
+      <DependentUpon>GaBackupSettingsSection.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Views\ExcludeTrackingAddGamesView.xaml.cs">
       <DependentUpon>ExcludeTrackingAddGamesView.xaml</DependentUpon>
     </Compile>
@@ -382,6 +387,9 @@
     </Compile>
     <Compile Include="Views\MismatchPlaytimeSnapshotsView.xaml.cs">
       <DependentUpon>MismatchPlaytimeSnapshotsView.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\GameActivitySessionRestoreView.xaml.cs">
+      <DependentUpon>GameActivitySessionRestoreView.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\GamesDataMismatch.xaml.cs">
       <DependentUpon>GamesDataMismatch.xaml</DependentUpon>
@@ -775,6 +783,10 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Page Include="Views\Settings\Sections\GaBackupSettingsSection.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="Views\ExcludeTrackingAddGamesView.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
@@ -792,6 +804,10 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Views\MismatchPlaytimeSnapshotsView.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Views\GameActivitySessionRestoreView.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>

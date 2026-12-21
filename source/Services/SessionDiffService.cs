@@ -128,18 +128,48 @@ namespace GameActivity.Services
 		/// </summary>
 		/// <param name="selectedEntries">Rows chosen for restore. Only <see cref="SessionDiffStatus.Missing"/> and <see cref="SessionDiffStatus.Different"/> are applied.</param>
 		/// <param name="applyToPlaynite">When true, also updates Playnite playtime fields after a successful GameActivity merge.</param>
+		/// <param name="configurationsArchivePath">Optional ZIP path used to restore <c>Configurations.json</c>.</param>
+		/// <param name="restoreConfigurations">When true, extracts <c>Configurations.json</c> from <paramref name="configurationsArchivePath"/> after the session merge, and only when no game restore failed.</param>
 		/// <returns>Restore summary, including the snapshot path.</returns>
-		public static SessionRestoreResult ApplyRestore(IEnumerable<SessionDiffEntry> selectedEntries, bool applyToPlaynite)
+		public static SessionRestoreResult ApplyRestore(
+			IEnumerable<SessionDiffEntry> selectedEntries,
+			bool applyToPlaynite,
+			string configurationsArchivePath = null,
+			bool restoreConfigurations = false)
 		{
 			SessionRestoreResult result = new SessionRestoreResult();
 			List<SessionDiffEntry> selected = selectedEntries == null
 				? new List<SessionDiffEntry>()
 				: selectedEntries.Where(x => x != null).ToList();
 
-			if (selected.Count == 0)
+			if (selected.Count == 0 && !restoreConfigurations)
 			{
 				Logger.Warn("[SessionDiff][restore] skipped reason=empty-selection");
 				result.Success = true;
+				return result;
+			}
+
+			if (selected.Count == 0 && restoreConfigurations)
+			{
+				if (!SessionBackupService.WaitForDatabase())
+				{
+					Logger.Warn("[SessionDiff][restore] skipped reason=database-not-loaded");
+					result.Success = false;
+					return result;
+				}
+
+				result.SnapshotPath = SessionBackupService.CreateBackup(SessionBackupKind.PreRestore);
+				if (string.IsNullOrEmpty(result.SnapshotPath))
+				{
+					Logger.Error("[SessionDiff][restore] aborted reason=snapshot-failed");
+					result.Success = false;
+					return result;
+				}
+
+				result.ConfigurationsRestored = SessionBackupService.TryRestoreConfigurations(configurationsArchivePath);
+				result.Success = result.ConfigurationsRestored;
+				Logger.Info(
+					$"[SessionDiff][restore] configurations-only success={result.Success} snapshot={System.IO.Path.GetFileName(result.SnapshotPath)}");
 				return result;
 			}
 
@@ -150,7 +180,7 @@ namespace GameActivity.Services
 				return result;
 			}
 
-			Common.LogDebug($"[SessionDiff][restore] start selected={selected.Count} applyToPlaynite={applyToPlaynite}");
+			Common.LogDebug($"[SessionDiff][restore] start selected={selected.Count} applyToPlaynite={applyToPlaynite} configurations={restoreConfigurations}");
 			string snapshotPath = SessionBackupService.CreateBackup(SessionBackupKind.PreRestore);
 			result.SnapshotPath = snapshotPath;
 			if (string.IsNullOrEmpty(snapshotPath))
@@ -178,9 +208,27 @@ namespace GameActivity.Services
 			}
 
 			RefreshThemeIfNeeded(result.UpdatedGameIds);
-			result.Success = result.FailedGameCount == 0;
+
+			if (restoreConfigurations)
+			{
+				if (result.FailedGameCount > 0)
+				{
+					result.ConfigurationsRestored = false;
+					Logger.Warn($"[SessionDiff][restore] configurations skipped reason=game-failures failedGames={result.FailedGameCount}");
+				}
+				else
+				{
+					result.ConfigurationsRestored = SessionBackupService.TryRestoreConfigurations(configurationsArchivePath);
+					if (!result.ConfigurationsRestored)
+					{
+						Logger.Warn("[SessionDiff][restore] configurations restore failed");
+					}
+				}
+			}
+
+			result.Success = result.FailedGameCount == 0 && (!restoreConfigurations || result.ConfigurationsRestored);
 			Logger.Info(
-				$"[SessionDiff][restore] added={result.AddedCount} replaced={result.ReplacedCount} skipped={result.SkippedCount} failedGames={result.FailedGameCount} playnite={applyToPlaynite} snapshot={System.IO.Path.GetFileName(snapshotPath)}");
+				$"[SessionDiff][restore] added={result.AddedCount} replaced={result.ReplacedCount} skipped={result.SkippedCount} failedGames={result.FailedGameCount} playnite={applyToPlaynite} configurations={result.ConfigurationsRestored} snapshot={System.IO.Path.GetFileName(snapshotPath)}");
 			return result;
 		}
 
@@ -277,11 +325,28 @@ namespace GameActivity.Services
 			int replacedCount = 0;
 			int skippedCount = 0;
 			bool changed = false;
+			bool[] liveUsed = new bool[live.Items.Count];
 			foreach (SessionDiffEntry entry in entries)
 			{
 				if (entry.Status == SessionDiffStatus.Missing && entry.SourceSession != null)
 				{
+					int matchIndex = FindBestMatch(entry.SourceSession, live.Items, liveUsed);
+					if (matchIndex >= 0 && AreSessionsIdentical(entry.SourceSession, live.Items[matchIndex]))
+					{
+						liveUsed[matchIndex] = true;
+						skippedCount++;
+						Common.LogDebug($"[SessionDiff][restore] skip add gameId={gameId} reason=already-present");
+						continue;
+					}
+
+					if (matchIndex >= 0)
+					{
+						Common.LogDebug($"[SessionDiff][restore] add gameId={gameId} reason=nearby-not-identical");
+					}
+
 					live.Items.Add(CloneSession(entry.SourceSession));
+					Array.Resize(ref liveUsed, live.Items.Count);
+					liveUsed[live.Items.Count - 1] = true;
 					addedCount++;
 					changed = true;
 					continue;
