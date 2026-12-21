@@ -643,6 +643,64 @@ namespace GameActivity
 
         #endregion
 
+        #region Session Backup
+
+        private bool _autoBackupEnabled = true;
+        /// <summary>When true, a session archive may be created on Playnite startup according to <see cref="AutoBackupFrequency"/>.</summary>
+        public bool AutoBackupEnabled
+        {
+            get => _autoBackupEnabled;
+            set => SetValue(ref _autoBackupEnabled, value);
+        }
+
+        private SessionBackupFrequency _autoBackupFrequency = SessionBackupFrequency.OnceAWeek;
+        /// <summary>Cadence of automatic startup archives. Default is <see cref="SessionBackupFrequency.OnceAWeek"/>.</summary>
+        public SessionBackupFrequency AutoBackupFrequency
+        {
+            get => _autoBackupFrequency;
+            set => SetValue(ref _autoBackupFrequency, value);
+        }
+
+        private int _autoBackupMaxCount = 5;
+        /// <summary>
+        /// Maximum number of retained ZIP archives per retention group.
+        /// Startup and manual archives share one group; pre-restore snapshots are counted separately.
+        /// Values below 1 are treated as 1.
+        /// </summary>
+        public int AutoBackupMaxCount
+        {
+            get => _autoBackupMaxCount < 1 ? 1 : _autoBackupMaxCount;
+            set => SetValue(ref _autoBackupMaxCount, value < 1 ? 1 : value);
+        }
+
+        private string _autoBackupDirectory = string.Empty;
+        /// <summary>
+        /// Optional custom folder for ZIP archives.
+        /// Empty or whitespace uses the default <c>Backups</c> folder under the plugin user data path.
+        /// Relative paths are resolved under the plugin user data folder.
+        /// </summary>
+        public string AutoBackupDirectory
+        {
+            get => _autoBackupDirectory ?? string.Empty;
+            set => SetValue(ref _autoBackupDirectory, value ?? string.Empty);
+        }
+
+        /// <summary>UTC timestamp of the last successful automatic or manual session archive.</summary>
+        public DateTime AutoBackupLastDateUtc { get; set; } = DateTime.MinValue;
+
+        private bool _applyRestoreToPlaynite = false;
+        /// <summary>
+        /// When true, a selective restore also writes Playnite <c>Playtime</c>, <c>PlayCount</c> and <c>LastActivity</c>.
+        /// Default is false to avoid double-counting Playnite playtime.
+        /// </summary>
+        public bool ApplyRestoreToPlaynite
+        {
+            get => _applyRestoreToPlaynite;
+            set => SetValue(ref _applyRestoreToPlaynite, value);
+        }
+
+        #endregion
+
         #region Analysis & Statistics
 
         /// <summary>Number of days used as the time-grouping window for the playtime chart.</summary>

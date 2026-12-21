@@ -481,6 +481,9 @@ namespace GameActivity
             // Check backup
             GameActivityMonitoring.CheckBackup();
 
+            // Automatic session archive (non-blocking)
+            SessionBackupService.StartStartupBackup();
+
 		}
 
         // Add code to be executed when Playnite is shutting down.

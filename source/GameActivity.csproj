@@ -183,6 +183,8 @@
     <Compile Include="Models\MismatchPlaytimeSnapshot.cs" />
     <Compile Include="Models\QuickSearchItemSource.cs" />
     <Compile Include="Models\RunningActivity.cs" />
+    <Compile Include="Models\SessionBackupModels.cs" />
+    <Compile Include="Models\SessionDiffModels.cs" />
     <Compile Include="Models\StoreColor.cs" />
     <Compile Include="Models\WarningData.cs" />
     <Compile Include="playnite-plugincommon\CommonPluginsControls\Controls\ComboBoxRemovable.xaml.cs">
@@ -264,6 +266,8 @@
     <Compile Include="Services\GameActivityMenus.cs" />
     <Compile Include="Services\GameActivityMonitoring.cs" />
     <Compile Include="Services\MismatchPlaytimeSnapshotStore.cs" />
+    <Compile Include="Services\SessionBackupService.cs" />
+    <Compile Include="Services\SessionDiffService.cs" />
     <Compile Include="Services\ThresholdEvaluator.cs" />
     <Compile Include="Services\AlarmToast\AlarmToastNative.cs" />
     <Compile Include="Services\AlarmToast\GameWindowAnchor.cs" />
