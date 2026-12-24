@@ -30,8 +30,9 @@ namespace GameActivity.Services
 		/// Builds a per-game session comparison between <paramref name="sourceGames"/> and the live database.
 		/// </summary>
 		/// <param name="sourceGames">Source records keyed by Playnite game identifier.</param>
+		/// <param name="ignoreDetails">When true, date and duration alone decide identity. Used for reconstructed log sessions that have no hardware details.</param>
 		/// <returns>Diff rows for every game present in the source or in the live database.</returns>
-		public static IList<GameSessionDiff> Compare(IDictionary<Guid, GameActivities> sourceGames)
+		public static IList<GameSessionDiff> Compare(IDictionary<Guid, GameActivities> sourceGames, bool ignoreDetails = false)
 		{
 			Dictionary<Guid, IList<Activity>> sourceSessions = new Dictionary<Guid, IList<Activity>>();
 			if (sourceGames != null)
@@ -42,20 +43,21 @@ namespace GameActivity.Services
 				}
 			}
 
-			return CompareSessions(sourceSessions);
+			return CompareSessions(sourceSessions, ignoreDetails);
 		}
 
 		/// <summary>
 		/// Builds a per-game session comparison from raw session lists (ZIP or reconstructed logs).
 		/// </summary>
 		/// <param name="sourceSessions">Source sessions keyed by Playnite game identifier.</param>
+		/// <param name="ignoreDetails">When true, date and duration alone decide identity.</param>
 		/// <returns>Diff rows for every game present in the source or in the live database.</returns>
-		public static IList<GameSessionDiff> CompareSessions(IDictionary<Guid, IList<Activity>> sourceSessions)
+		public static IList<GameSessionDiff> CompareSessions(IDictionary<Guid, IList<Activity>> sourceSessions, bool ignoreDetails = false)
 		{
 			List<GameSessionDiff> results = new List<GameSessionDiff>();
 			HashSet<Guid> gameIds = new HashSet<Guid>();
 			int sourceGameCount = sourceSessions?.Count ?? 0;
-			Common.LogDebug($"[SessionDiff][compare] start sourceGames={sourceGameCount}");
+			Common.LogDebug($"[SessionDiff][compare] start sourceGames={sourceGameCount} ignoreDetails={ignoreDetails}");
 
 			if (!SessionBackupService.WaitForDatabase())
 			{
@@ -88,7 +90,7 @@ namespace GameActivity.Services
 				}
 
 				GameActivities local = PluginDatabase.GetOnlyCache(gameId);
-				results.Add(CompareGame(gameId, source, local?.Items));
+				results.Add(CompareGame(gameId, source, local?.Items, ignoreDetails));
 			}
 
 			int missing = 0;
@@ -118,7 +120,7 @@ namespace GameActivity.Services
 			}
 
 			Logger.Info(
-				$"[SessionDiff][compare] games={results.Count} missing={missing} different={different} identical={identical} localOnly={localOnly}");
+				$"[SessionDiff][compare] games={results.Count} missing={missing} different={different} identical={identical} localOnly={localOnly} ignoreDetails={ignoreDetails}");
 			return results;
 		}
 
@@ -126,16 +128,18 @@ namespace GameActivity.Services
 		/// Applies selected missing/different sessions after writing a pre-restore snapshot.
 		/// Local-only sessions are never deleted.
 		/// </summary>
-		/// <param name="selectedEntries">Rows chosen for restore. Only <see cref="SessionDiffStatus.Missing"/> and <see cref="SessionDiffStatus.Different"/> are applied.</param>
+		/// <param name="selectedEntries">Rows chosen for restore. <see cref="SessionDiffStatus.Missing"/> rows are added; <see cref="SessionDiffStatus.Different"/> rows are replaced only when <paramref name="ignoreDetails"/> is false.</param>
 		/// <param name="applyToPlaynite">When true, also updates Playnite playtime fields after a successful GameActivity merge.</param>
 		/// <param name="configurationsArchivePath">Optional ZIP path used to restore <c>Configurations.json</c>.</param>
 		/// <param name="restoreConfigurations">When true, extracts <c>Configurations.json</c> from <paramref name="configurationsArchivePath"/> after the session merge, and only when no game restore failed.</param>
+		/// <param name="ignoreDetails">When true, a nearby local session with the same duration is treated as already present, and <see cref="SessionDiffStatus.Different"/> replacements are refused to preserve local monitoring details.</param>
 		/// <returns>Restore summary, including the snapshot path.</returns>
 		public static SessionRestoreResult ApplyRestore(
 			IEnumerable<SessionDiffEntry> selectedEntries,
 			bool applyToPlaynite,
 			string configurationsArchivePath = null,
-			bool restoreConfigurations = false)
+			bool restoreConfigurations = false,
+			bool ignoreDetails = false)
 		{
 			SessionRestoreResult result = new SessionRestoreResult();
 			List<SessionDiffEntry> selected = selectedEntries == null
@@ -180,7 +184,7 @@ namespace GameActivity.Services
 				return result;
 			}
 
-			Common.LogDebug($"[SessionDiff][restore] start selected={selected.Count} applyToPlaynite={applyToPlaynite} configurations={restoreConfigurations}");
+			Common.LogDebug($"[SessionDiff][restore] start selected={selected.Count} applyToPlaynite={applyToPlaynite} configurations={restoreConfigurations} ignoreDetails={ignoreDetails}");
 			string snapshotPath = SessionBackupService.CreateBackup(SessionBackupKind.PreRestore);
 			result.SnapshotPath = snapshotPath;
 			if (string.IsNullOrEmpty(snapshotPath))
@@ -198,7 +202,7 @@ namespace GameActivity.Services
 			{
 				try
 				{
-					ApplyGameRestore(pair.Key, pair.Value, applyToPlaynite, result);
+					ApplyGameRestore(pair.Key, pair.Value, applyToPlaynite, ignoreDetails, result);
 				}
 				catch (Exception ex)
 				{
@@ -232,7 +236,7 @@ namespace GameActivity.Services
 			return result;
 		}
 
-		private static GameSessionDiff CompareGame(Guid gameId, IList<Activity> sourceItems, IList<Activity> localItems)
+		private static GameSessionDiff CompareGame(Guid gameId, IList<Activity> sourceItems, IList<Activity> localItems, bool ignoreDetails)
 		{
 			string gameName = ResolveGameName(gameId);
 			GameSessionDiff diff = new GameSessionDiff
@@ -266,7 +270,7 @@ namespace GameActivity.Services
 				{
 					GameId = gameId,
 					GameName = gameName,
-					Status = AreSessionsIdentical(sourceSession, localSession)
+					Status = AreSessionsIdentical(sourceSession, localSession, ignoreDetails)
 						? SessionDiffStatus.Identical
 						: SessionDiffStatus.Different,
 					SourceSession = sourceSession,
@@ -297,6 +301,7 @@ namespace GameActivity.Services
 			Guid gameId,
 			List<SessionDiffEntry> entries,
 			bool applyToPlaynite,
+			bool ignoreDetails,
 			SessionRestoreResult result)
 		{
 			Game game = API.Instance.Database.Games.Get(gameId);
@@ -331,7 +336,7 @@ namespace GameActivity.Services
 				if (entry.Status == SessionDiffStatus.Missing && entry.SourceSession != null)
 				{
 					int matchIndex = FindBestMatch(entry.SourceSession, live.Items, liveUsed);
-					if (matchIndex >= 0 && AreSessionsIdentical(entry.SourceSession, live.Items[matchIndex]))
+					if (matchIndex >= 0 && AreSessionsIdentical(entry.SourceSession, live.Items[matchIndex], ignoreDetails))
 					{
 						liveUsed[matchIndex] = true;
 						skippedCount++;
@@ -354,6 +359,13 @@ namespace GameActivity.Services
 
 				if (entry.Status == SessionDiffStatus.Different && entry.SourceSession != null && entry.LocalSession != null)
 				{
+					if (ignoreDetails)
+					{
+						skippedCount++;
+						Logger.Warn($"[SessionDiff][restore] skip replace gameId={gameId} reason=ignore-details");
+						continue;
+					}
+
 					int index = FindLocalIndex(live.Items, entry.LocalSession);
 					if (index < 0)
 					{
@@ -526,7 +538,7 @@ namespace GameActivity.Services
 			return bestIndex;
 		}
 
-		private static bool AreSessionsIdentical(Activity source, Activity local)
+		private static bool AreSessionsIdentical(Activity source, Activity local, bool ignoreDetails)
 		{
 			ulong durationDelta = source.ElapsedSeconds > local.ElapsedSeconds
 				? source.ElapsedSeconds - local.ElapsedSeconds
@@ -534,6 +546,11 @@ namespace GameActivity.Services
 			if (durationDelta > (ulong)DurationToleranceSeconds)
 			{
 				return false;
+			}
+
+			if (ignoreDetails)
+			{
+				return true;
 			}
 
 			return string.Equals(SerializeDetails(source), SerializeDetails(local), StringComparison.Ordinal);

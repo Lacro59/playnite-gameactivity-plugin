@@ -208,6 +208,47 @@ namespace GameActivity.Services
 				return;
 			}
 
+			OpenSessionRestoreWindow(viewModel, archivePath);
+		}
+
+		/// <summary>
+		/// Opens the session comparison window from Playnite logs or a selected log file.
+		/// </summary>
+		/// <param name="logPath">Optional absolute log path. When null, configuration logs are parsed.</param>
+		public void ShowSessionRestoreFromLogs(string logPath = null)
+		{
+			string sourceFile = string.IsNullOrWhiteSpace(logPath) ? "playnite-logs" : System.IO.Path.GetFileName(logPath);
+			GameActivitySessionRestoreViewModel viewModel = GameActivitySessionRestoreViewModel.FromLogs(logPath);
+			if (viewModel == null)
+			{
+				Logger.Warn($"[GameActivityWindows][SessionRestore] skipped source=logs file={sourceFile}");
+				API.Instance.Dialogs.ShowErrorMessage(
+					ResourceProvider.GetString("LOCGameActivitySessionRestoreLogsOpenFailed"),
+					PluginName);
+				return;
+			}
+
+			OpenSessionRestoreWindow(viewModel, sourceFile);
+		}
+
+		/// <summary>
+		/// Lets the user pick a log file, then opens the comparison window.
+		/// </summary>
+		public void ShowSessionRestoreFromLogFile()
+		{
+			string filter = $"{ResourceProvider.GetString("LOCGameActivityLogFilesFilter")}|*.log|{ResourceProvider.GetString("LOCGameActivityAllFilesFilter")}|*.*";
+			string selectedPath = API.Instance.Dialogs.SelectFile(filter);
+			if (string.IsNullOrEmpty(selectedPath))
+			{
+				Common.LogDebug("[GameActivityWindows][SessionRestore] log-picker cancelled");
+				return;
+			}
+
+			ShowSessionRestoreFromLogs(selectedPath);
+		}
+
+		private void OpenSessionRestoreWindow(GameActivitySessionRestoreViewModel viewModel, string sourceLabel)
+		{
 			WindowOptions windowOptions = new WindowOptions
 			{
 				ShowMinimizeButton = false,
@@ -227,7 +268,7 @@ namespace GameActivity.Services
 					ResourceProvider.GetString("LOCGameActivitySessionRestoreTitle"),
 					viewExtension,
 					windowOptions);
-				Common.LogDebug($"[GameActivityWindows][SessionRestore] open file={archivePath}");
+				Common.LogDebug($"[GameActivityWindows][SessionRestore] open source={sourceLabel}");
 				_ = windowExtension.ShowDialog();
 			}
 			catch (Exception ex)

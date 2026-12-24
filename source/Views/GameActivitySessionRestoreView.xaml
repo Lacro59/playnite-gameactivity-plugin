@@ -25,7 +25,7 @@
                     <ControlTemplate TargetType="CheckBox">
                         <Grid Width="16" Height="16" VerticalAlignment="Center" HorizontalAlignment="Center">
                             <Border x:Name="Box"
-                                    BorderBrush="{DynamicResource NormalBorderBrush}"
+                                    BorderBrush="{DynamicResource TextBrush}"
                                     BorderThickness="1.5"
                                     Background="Transparent"
                                     CornerRadius="2" />
@@ -45,8 +45,8 @@
                                 <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource GlyphBrush}" />
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource TextBrushDarker}" />
-                                <Setter TargetName="CheckMark" Property="Stroke" Value="{DynamicResource TextBrushDarker}" />
+                                <Setter TargetName="Box" Property="Visibility" Value="Collapsed" />
+                                <Setter TargetName="CheckMark" Property="Visibility" Value="Collapsed" />
                             </Trigger>
                             <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType={x:Type ListViewItem}}}" Value="True">
                                 <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource TextBrushDark}" />
@@ -88,26 +88,31 @@
             <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
                 <TextBlock Style="{DynamicResource BaseTextBlockStyle}"
                            TextWrapping="Wrap"
-                           Text="{DynamicResource LOCGameActivitySessionRestoreHint}" />
+                           Text="{Binding RestoreHint}" />
                 <TextBlock Style="{DynamicResource BaseTextBlockStyle}"
                            Foreground="{DynamicResource TextBrushDarker}"
                            Margin="0,4,0,0"
                            Text="{Binding SourceLabel}" />
 
-                <DockPanel Margin="0,10,0,0">
+                <DockPanel LastChildFill="False" Margin="0,10,0,0">
                     <Label DockPanel.Dock="Left"
                            Content="{DynamicResource LOCGameActivitySessionRestoreFilterGame}"
                            VerticalAlignment="Center" />
-                    <ComboBox MinWidth="240"
-                              Margin="8,0,16,0"
-                              HorizontalAlignment="Left"
-                              ItemsSource="{Binding GameFilters}"
-                              DisplayMemberPath="GameName"
-                              SelectedItem="{Binding SelectedGameFilter}" />
+                    <TextBox DockPanel.Dock="Left"
+                             Width="240"
+                             Margin="8,0,16,0"
+                             VerticalContentAlignment="Center"
+                             Text="{Binding GameSearchText, UpdateSourceTrigger=PropertyChanged}" />
                     <CheckBox DockPanel.Dock="Left"
                               VerticalAlignment="Center"
                               IsChecked="{Binding HideIdentical}">
                         <Label Content="{DynamicResource LOCGameActivitySessionRestoreHideIdentical}" />
+                    </CheckBox>
+                    <CheckBox DockPanel.Dock="Left"
+                              Margin="16,0,0,0"
+                              VerticalAlignment="Center"
+                              IsChecked="{Binding HideLocalOnly}">
+                        <Label Content="{DynamicResource LOCGameActivitySessionRestoreHideLocalOnly}" />
                     </CheckBox>
                 </DockPanel>
 
@@ -165,6 +170,7 @@
                                 <GridViewColumn.CellTemplate>
                                     <DataTemplate>
                                         <TextBlock Text="{Binding StatusLabel}"
+                                                   ToolTip="{Binding StatusTooltip}"
                                                    Style="{DynamicResource BaseTextBlockStyle}"
                                                    Padding="8,6" />
                                     </DataTemplate>

@@ -163,6 +163,12 @@ namespace GameActivity.ViewModels
 		/// <summary>Opens the compare/restore window for the selected archive.</summary>
 		public RelayCommand CompareCommand { get; }
 
+		/// <summary>Opens the compare/restore window from the Playnite configuration logs.</summary>
+		public RelayCommand CompareLogsCommand { get; }
+
+		/// <summary>Lets the user pick a log file and opens the compare/restore window.</summary>
+		public RelayCommand CompareLogFileCommand { get; }
+
 		/// <summary>Deletes the selected archive after confirmation.</summary>
 		public RelayCommand DeleteCommand { get; }
 
@@ -196,6 +202,8 @@ namespace GameActivity.ViewModels
 			RefreshCommand = new RelayCommand(RefreshBackups);
 			BackupNowCommand = new RelayCommand(ExecuteBackupNow);
 			CompareCommand = new RelayCommand(ExecuteCompare, () => SelectedBackup != null);
+			CompareLogsCommand = new RelayCommand(ExecuteCompareLogs);
+			CompareLogFileCommand = new RelayCommand(ExecuteCompareLogFile);
 			DeleteCommand = new RelayCommand(ExecuteDelete, () => SelectedBackup != null);
 			OpenFolderCommand = new RelayCommand(ExecuteOpenFolder);
 			BrowseFolderCommand = new RelayCommand(ExecuteBrowseFolder);
@@ -287,6 +295,34 @@ namespace GameActivity.ViewModels
 			{
 				GameActivityWindows windows = PluginDatabase.PluginWindows as GameActivityWindows;
 				windows?.ShowSessionRestoreView(SelectedBackup.Info.FilePath);
+				RefreshBackups();
+			}
+			catch (Exception ex)
+			{
+				Common.LogError(ex, false, true, PluginDatabase.PluginName);
+			}
+		}
+
+		private void ExecuteCompareLogs()
+		{
+			try
+			{
+				GameActivityWindows windows = PluginDatabase.PluginWindows as GameActivityWindows;
+				windows?.ShowSessionRestoreFromLogs();
+				RefreshBackups();
+			}
+			catch (Exception ex)
+			{
+				Common.LogError(ex, false, true, PluginDatabase.PluginName);
+			}
+		}
+
+		private void ExecuteCompareLogFile()
+		{
+			try
+			{
+				GameActivityWindows windows = PluginDatabase.PluginWindows as GameActivityWindows;
+				windows?.ShowSessionRestoreFromLogFile();
 				RefreshBackups();
 			}
 			catch (Exception ex)

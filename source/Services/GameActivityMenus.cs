@@ -297,6 +297,42 @@ namespace GameActivity.Services
 				}
 			};
 
+			yield return new MainMenuItem
+			{
+				MenuSection = section,
+				Description = ResourceProvider.GetString("LOCGameActivityBackupCompareLogs"),
+				Action = (menuArgs) =>
+				{
+					try
+					{
+						GameActivityWindows windows = _database.PluginWindows as GameActivityWindows;
+						windows?.ShowSessionRestoreFromLogs();
+					}
+					catch (Exception ex)
+					{
+						Common.LogError(ex, false, "[GetMainMenuItems] Failed to open session restore from Playnite logs.");
+					}
+				}
+			};
+
+			yield return new MainMenuItem
+			{
+				MenuSection = section,
+				Description = ResourceProvider.GetString("LOCGameActivityBackupCompareLogFile"),
+				Action = (menuArgs) =>
+				{
+					try
+					{
+						GameActivityWindows windows = _database.PluginWindows as GameActivityWindows;
+						windows?.ShowSessionRestoreFromLogFile();
+					}
+					catch (Exception ex)
+					{
+						Common.LogError(ex, false, "[GetMainMenuItems] Failed to open session restore from a log file.");
+					}
+				}
+			};
+
 #if DEBUG
 			yield return new MainMenuItem { MenuSection = section, Description = "-" };
 			yield return new MainMenuItem

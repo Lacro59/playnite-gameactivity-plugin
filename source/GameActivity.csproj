@@ -268,6 +268,7 @@
     <Compile Include="Services\MismatchPlaytimeSnapshotStore.cs" />
     <Compile Include="Services\SessionBackupService.cs" />
     <Compile Include="Services\SessionDiffService.cs" />
+    <Compile Include="Services\SessionLogParserService.cs" />
     <Compile Include="Services\ThresholdEvaluator.cs" />
     <Compile Include="Services\AlarmToast\AlarmToastNative.cs" />
     <Compile Include="Services\AlarmToast\GameWindowAnchor.cs" />

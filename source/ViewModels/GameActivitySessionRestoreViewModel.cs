@@ -13,18 +13,6 @@ using System.Windows;
 namespace GameActivity.ViewModels
 {
 	/// <summary>
-	/// Filter entry for the restore window game combo box.
-	/// </summary>
-	public class SessionRestoreGameFilter
-	{
-		/// <summary>Game identifier; <see cref="Guid.Empty"/> means every game.</summary>
-		public Guid GameId { get; set; }
-
-		/// <summary>Display name.</summary>
-		public string GameName { get; set; }
-	}
-
-	/// <summary>
 	/// Selectable comparison row shown in the restore window.
 	/// </summary>
 	public class SessionRestoreRow : System.Collections.Generic.ObservableObject
@@ -54,17 +42,24 @@ namespace GameActivity.ViewModels
 			Entry != null
 			&& API.Instance?.Database?.Games?.Get(Entry.GameId) != null;
 
-		/// <summary>True for missing or different sessions of a game that is still installed.</summary>
+		/// <summary>When true, different sessions can be selected to replace the local copy. Disabled for time-only log sources.</summary>
+		public bool AllowReplaceDifferent { get; set; } = true;
+
+		/// <summary>True for restorable sessions of a game that is still installed.</summary>
 		public bool CanSelect =>
 			Entry != null
 			&& IsGameInLibrary
-			&& (Entry.Status == SessionDiffStatus.Missing || Entry.Status == SessionDiffStatus.Different);
+			&& (Entry.Status == SessionDiffStatus.Missing
+				|| (AllowReplaceDifferent && Entry.Status == SessionDiffStatus.Different));
 
 		/// <summary>Game display name.</summary>
 		public string GameName => Entry?.GameName;
 
 		/// <summary>Localized comparison status.</summary>
 		public string StatusLabel { get; set; }
+
+		/// <summary>Localized explanation shown as a tooltip on the status cell.</summary>
+		public string StatusTooltip { get; set; }
 
 		/// <summary>Session timestamp from the source, or from the live database for local-only rows.</summary>
 		public DateTime DateSession
@@ -93,17 +88,25 @@ namespace GameActivity.ViewModels
 		private static GameActivityDatabase PluginDatabase => GameActivity.PluginDatabase;
 
 		private readonly string _configurationsArchivePath;
+		private readonly bool _ignoreDetails;
+		private IDictionary<Guid, GameActivities> _sourceGames;
 		private readonly List<SessionRestoreRow> _allRows = new List<SessionRestoreRow>();
 		private ObservableCollection<SessionRestoreRow> _visibleRows;
-		private ObservableCollection<SessionRestoreGameFilter> _gameFilters;
-		private SessionRestoreGameFilter _selectedGameFilter;
+		private string _gameSearchText = string.Empty;
 		private bool _hideIdentical = true;
+		private bool _hideLocalOnly = true;
 		private bool _applyToPlaynite;
 		private bool _restoreConfigurations;
 		private bool _hasConfigurations;
 
 		/// <summary>Human-readable source label (archive file name or logs caption).</summary>
 		public string SourceLabel { get; }
+
+		/// <summary>Localized explanation shown at the top of the restore window.</summary>
+		public string RestoreHint => ResourceProvider.GetString(
+			_ignoreDetails
+				? "LOCGameActivitySessionRestoreLogsHint"
+				: "LOCGameActivitySessionRestoreHint");
 
 		/// <summary>Rows currently visible after game and status filters.</summary>
 		public ObservableCollection<SessionRestoreRow> VisibleRows
@@ -119,20 +122,13 @@ namespace GameActivity.ViewModels
 			}
 		}
 
-		/// <summary>Game filter choices, including an "all games" entry.</summary>
-		public ObservableCollection<SessionRestoreGameFilter> GameFilters
+		/// <summary>Case-insensitive substring filter applied to game names.</summary>
+		public string GameSearchText
 		{
-			get => _gameFilters;
-			private set => SetValue(ref _gameFilters, value);
-		}
-
-		/// <summary>Active game filter.</summary>
-		public SessionRestoreGameFilter SelectedGameFilter
-		{
-			get => _selectedGameFilter;
+			get => _gameSearchText;
 			set
 			{
-				SetValue(ref _selectedGameFilter, value);
+				SetValue(ref _gameSearchText, value ?? string.Empty);
 				ApplyFilters();
 			}
 		}
@@ -144,6 +140,17 @@ namespace GameActivity.ViewModels
 			set
 			{
 				SetValue(ref _hideIdentical, value);
+				ApplyFilters();
+			}
+		}
+
+		/// <summary>When true, local-only sessions (absent from the restore source) are omitted from the list.</summary>
+		public bool HideLocalOnly
+		{
+			get => _hideLocalOnly;
+			set
+			{
+				SetValue(ref _hideLocalOnly, value);
 				ApplyFilters();
 			}
 		}
@@ -207,14 +214,17 @@ namespace GameActivity.ViewModels
 		/// <param name="sourceLabel">Caption shown in the window.</param>
 		/// <param name="configurationsArchivePath">Optional ZIP path that may contain <c>Configurations.json</c>.</param>
 		/// <param name="hasConfigurations">True when the source archive includes configurations.</param>
+		/// <param name="ignoreDetails">When true, comparison ignores hardware details. Used for reconstructed log sessions.</param>
 		public GameActivitySessionRestoreViewModel(
 			IDictionary<Guid, GameActivities> sourceGames,
 			string sourceLabel,
 			string configurationsArchivePath,
-			bool hasConfigurations)
+			bool hasConfigurations,
+			bool ignoreDetails = false)
 		{
 			SourceLabel = sourceLabel ?? string.Empty;
 			_configurationsArchivePath = configurationsArchivePath;
+			_ignoreDetails = ignoreDetails;
 			HasConfigurations = hasConfigurations;
 			RestoreConfigurations = hasConfigurations;
 			ApplyToPlaynite = false;
@@ -269,10 +279,58 @@ namespace GameActivity.ViewModels
 				hasConfigurations);
 		}
 
+		/// <summary>
+		/// Creates a restore view-model from Playnite logs or a user-selected log file.
+		/// </summary>
+		/// <param name="logPath">Optional absolute log path. When null, the Playnite configuration logs are parsed.</param>
+		/// <returns>Loaded view-model, or null when no log could be read.</returns>
+		public static GameActivitySessionRestoreViewModel FromLogs(string logPath = null)
+		{
+			if (!string.IsNullOrWhiteSpace(logPath) && !File.Exists(logPath))
+			{
+				Logger.Warn($"[SessionRestore][open] skipped reason=log-missing file={Path.GetFileName(logPath)}");
+				return null;
+			}
+
+			SessionLogParseResult parseResult = null;
+			GlobalProgressOptions options = new GlobalProgressOptions(ResourceProvider.GetString("LOCGameActivitySessionRestoreLoading"))
+			{
+				Cancelable = false,
+				IsIndeterminate = true
+			};
+
+			API.Instance.Dialogs.ActivateGlobalProgress((progress) =>
+			{
+				parseResult = string.IsNullOrWhiteSpace(logPath)
+					? SessionLogParserService.ParseDefaultLogs()
+					: SessionLogParserService.ParseLogFile(logPath);
+			}, options);
+
+			string sourceLabel = string.IsNullOrWhiteSpace(logPath)
+				? ResourceProvider.GetString("LOCGameActivitySessionRestoreLogsCaption")
+				: Path.GetFileName(logPath);
+			if (parseResult == null || parseResult.FilesRead <= 0)
+			{
+				Logger.Warn($"[SessionRestore][open] failed source=logs file={sourceLabel}");
+				return null;
+			}
+
+			Dictionary<Guid, GameActivities> sourceGames = parseResult.Games ?? new Dictionary<Guid, GameActivities>();
+			Common.LogDebug(
+				$"[SessionRestore][open] source=logs file={sourceLabel} files={parseResult.FilesRead} games={sourceGames.Count} sessions={parseResult.SessionsReconstructed}");
+			return new GameActivitySessionRestoreViewModel(
+				sourceGames,
+				sourceLabel,
+				null,
+				false,
+				true);
+		}
+
 		private void LoadComparison(IDictionary<Guid, GameActivities> sourceGames)
 		{
+			_sourceGames = sourceGames ?? new Dictionary<Guid, GameActivities>();
 			_allRows.Clear();
-			IList<GameSessionDiff> diffs = SessionDiffService.Compare(sourceGames);
+			IList<GameSessionDiff> diffs = SessionDiffService.Compare(_sourceGames, _ignoreDetails);
 			foreach (GameSessionDiff gameDiff in diffs)
 			{
 				if (gameDiff?.Sessions == null)
@@ -282,10 +340,13 @@ namespace GameActivity.ViewModels
 
 				foreach (SessionDiffEntry entry in gameDiff.Sessions)
 				{
+					bool allowReplaceDifferent = !_ignoreDetails;
 					SessionRestoreRow row = new SessionRestoreRow
 					{
 						Entry = entry,
 						StatusLabel = LocalizeStatus(entry),
+						StatusTooltip = LocalizeStatusTooltip(entry, allowReplaceDifferent),
+						AllowReplaceDifferent = allowReplaceDifferent,
 						IsSelected = entry.Status == SessionDiffStatus.Missing
 					};
 					row.PropertyChanged += Row_PropertyChanged;
@@ -293,46 +354,34 @@ namespace GameActivity.ViewModels
 				}
 			}
 
-			List<SessionRestoreGameFilter> filters = new List<SessionRestoreGameFilter>
-			{
-				new SessionRestoreGameFilter
-				{
-					GameId = Guid.Empty,
-					GameName = ResourceProvider.GetString("LOCGameActivitySessionRestoreAllGames")
-				}
-			};
-			filters.AddRange(
-				_allRows
-					.GroupBy(x => x.Entry.GameId)
-					.Select(g => new SessionRestoreGameFilter
-					{
-						GameId = g.Key,
-						GameName = g.First().GameName
-					})
-					.OrderBy(x => x.GameName));
-
-			GameFilters = new ObservableCollection<SessionRestoreGameFilter>(filters);
-			SelectedGameFilter = GameFilters[0];
+			ApplyFilters();
 			int missingGames = _allRows.Count(x => x.Entry != null && !x.IsGameInLibrary);
 			if (missingGames > 0)
 			{
 				Common.LogDebug($"[SessionRestore][compare] unrestorableRows={missingGames} reason=game-missing");
 			}
 
-			Logger.Info($"[SessionRestore][compare] rows={_allRows.Count} source=\"{SourceLabel}\"");
+			Logger.Info($"[SessionRestore][compare] rows={_allRows.Count} source=\"{SourceLabel}\" ignoreDetails={_ignoreDetails}");
 		}
 
 		private void ApplyFilters()
 		{
 			IEnumerable<SessionRestoreRow> query = _allRows;
-			if (SelectedGameFilter != null && SelectedGameFilter.GameId != Guid.Empty)
+			string search = (_gameSearchText ?? string.Empty).Trim();
+			if (!string.IsNullOrEmpty(search))
 			{
-				query = query.Where(x => x.Entry.GameId == SelectedGameFilter.GameId);
+				query = query.Where(x => !string.IsNullOrEmpty(x.GameName)
+					&& x.GameName.IndexOf(search, StringComparison.CurrentCultureIgnoreCase) >= 0);
 			}
 
 			if (HideIdentical)
 			{
 				query = query.Where(x => x.Entry.Status != SessionDiffStatus.Identical);
+			}
+
+			if (HideLocalOnly)
+			{
+				query = query.Where(x => x.Entry.Status != SessionDiffStatus.LocalOnly);
 			}
 
 			VisibleRows = new ObservableCollection<SessionRestoreRow>(
@@ -341,11 +390,12 @@ namespace GameActivity.ViewModels
 
 		private void SelectMissing()
 		{
+			string search = (_gameSearchText ?? string.Empty).Trim();
 			foreach (SessionRestoreRow row in _allRows)
 			{
-				bool inFilter = SelectedGameFilter == null
-					|| SelectedGameFilter.GameId == Guid.Empty
-					|| row.Entry.GameId == SelectedGameFilter.GameId;
+				bool inFilter = string.IsNullOrEmpty(search)
+					|| (!string.IsNullOrEmpty(row.GameName)
+						&& row.GameName.IndexOf(search, StringComparison.CurrentCultureIgnoreCase) >= 0);
 				if (!inFilter)
 				{
 					continue;
@@ -434,7 +484,8 @@ namespace GameActivity.ViewModels
 						selected,
 						ApplyToPlaynite,
 						_configurationsArchivePath,
-						RestoreConfigurations);
+						RestoreConfigurations,
+						_ignoreDetails);
 				}, options);
 
 				if (result == null)
@@ -467,11 +518,7 @@ namespace GameActivity.ViewModels
 					|| result.ConfigurationsRestored;
 				if (wroteChanges || result.Success)
 				{
-					if (string.IsNullOrEmpty(_configurationsArchivePath))
-					{
-						LoadComparison(new Dictionary<Guid, GameActivities>());
-					}
-					else
+					if (!string.IsNullOrEmpty(_configurationsArchivePath))
 					{
 						Dictionary<Guid, GameActivities> refreshed = SessionBackupService.ReadGameActivities(_configurationsArchivePath);
 						if (refreshed == null)
@@ -482,6 +529,10 @@ namespace GameActivity.ViewModels
 						{
 							LoadComparison(refreshed);
 						}
+					}
+					else
+					{
+						LoadComparison(_sourceGames);
 					}
 				}
 			}
@@ -523,6 +574,30 @@ namespace GameActivity.ViewModels
 					return ResourceProvider.GetString("LOCGameActivitySessionRestoreStatusIdentical");
 				default:
 					return ResourceProvider.GetString("LOCGameActivitySessionRestoreStatusLocalOnly");
+			}
+		}
+
+		private static string LocalizeStatusTooltip(SessionDiffEntry entry, bool allowReplaceDifferent)
+		{
+			if (entry != null && API.Instance?.Database?.Games?.Get(entry.GameId) == null)
+			{
+				return ResourceProvider.GetString("LOCGameActivitySessionRestoreGameMissingTooltip");
+			}
+
+			SessionDiffStatus status = entry?.Status ?? SessionDiffStatus.LocalOnly;
+			switch (status)
+			{
+				case SessionDiffStatus.Missing:
+					return ResourceProvider.GetString("LOCGameActivitySessionRestoreStatusMissingTooltip");
+				case SessionDiffStatus.Different:
+					return ResourceProvider.GetString(
+						allowReplaceDifferent
+							? "LOCGameActivitySessionRestoreStatusDifferentTooltip"
+							: "LOCGameActivitySessionRestoreStatusDifferentLogsTooltip");
+				case SessionDiffStatus.Identical:
+					return ResourceProvider.GetString("LOCGameActivitySessionRestoreStatusIdenticalTooltip");
+				default:
+					return ResourceProvider.GetString("LOCGameActivitySessionRestoreStatusLocalOnlyTooltip");
 			}
 		}
 	}

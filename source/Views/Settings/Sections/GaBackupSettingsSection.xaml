@@ -88,6 +88,22 @@
             <DockPanel Margin="0,16,0,8">
                 <TextBlock DockPanel.Dock="Left"
                            Style="{DynamicResource SectionHeaderText}"
+                           Text="{DynamicResource LOCGameActivityBackupLogs}"
+                           VerticalAlignment="Center" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Style="{DynamicResource SecondaryButton}"
+                            Margin="0,0,8,0"
+                            Content="{DynamicResource LOCGameActivityBackupCompareLogs}"
+                            Command="{Binding CompareLogsCommand}" />
+                    <Button Style="{DynamicResource SecondaryButton}"
+                            Content="{DynamicResource LOCGameActivityBackupCompareLogFile}"
+                            Command="{Binding CompareLogFileCommand}" />
+                </StackPanel>
+            </DockPanel>
+
+            <DockPanel Margin="0,8,0,8">
+                <TextBlock DockPanel.Dock="Left"
+                           Style="{DynamicResource SectionHeaderText}"
                            Text="{DynamicResource LOCGameActivityBackupList}"
                            VerticalAlignment="Center" />
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
