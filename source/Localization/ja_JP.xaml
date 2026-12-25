@@ -483,13 +483,13 @@ Playnite のクラッシュ後に作成された可能性があります。
     <sys:String x:Key="LOCGameActivitySessionRestoreConfirmCombined">選択した {0} 件のセッションを &quot;{1}&quot; から復元しますか？安全のため、最初にスナップショットが作成されます。ローカルにのみ存在するセッションは保持されます。現在使用されている Configurations.json ファイルは置き換えられます。</sys:String>
     <sys:String x:Key="LOCGameActivitySessionRestoreConfirmConfigurations">&quot;{0}&quot; からハードウェア構成を復元しますか？安全のため、最初にスナップショットが作成されます。現在使用されている Configurations.json ファイルは置き換えられます。</sys:String>
     <sys:String x:Key="LOCGameActivitySessionRestoreConfirmTitle">セッションを復元</sys:String>
-    <sys:String x:Key="LOCGameActivitySessionRestoreOk">Restore completed. Added: {0}. Replaced: {1}. Skipped: {2}. Failed games: {3}. Snapshot: {4}.</sys:String>
-    <sys:String x:Key="LOCGameActivitySessionRestorePartial">Restore finished with errors. Added: {0}. Replaced: {1}. Skipped: {2}. Failed games: {3}. Snapshot: {4}.</sys:String>
-    <sys:String x:Key="LOCGameActivitySessionRestoreFailed">The session restore could not be completed. See extensions.log for details.</sys:String>
-    <sys:String x:Key="LOCGameActivitySessionRestoreOpenFailed">The selected archive could not be opened for comparison.</sys:String>
-    <sys:String x:Key="LOCGameActivitySessionRestoreLogsCaption">Playnite logs</sys:String>
-    <sys:String x:Key="LOCGameActivitySessionRestoreLogsOpenFailed">The Playnite logs could not be opened for comparison. See extensions.log for details.</sys:String>
-    <sys:String x:Key="LOCGameActivityLogFilesFilter">Log files</sys:String>
-    <sys:String x:Key="LOCGameActivityAllFilesFilter">All files</sys:String>
+    <sys:String x:Key="LOCGameActivitySessionRestoreOk">復元が完了しました。追加：{0}。置き換え：{1}。スキップ：{2}。復元に失敗したゲーム数：{3}。スナップショット：{4}。</sys:String>
+    <sys:String x:Key="LOCGameActivitySessionRestorePartial">復元が完了しましたが、エラーが発生しました。追加：{0}。置き換え：{1}。スキップ：{2}。復元に失敗したゲーム数：{3}。スナップショット：{4}。</sys:String>
+    <sys:String x:Key="LOCGameActivitySessionRestoreFailed">セッションの復元を完了できませんでした。詳細は extensions.log を確認してください。</sys:String>
+    <sys:String x:Key="LOCGameActivitySessionRestoreOpenFailed">比較するために選択したアーカイブを開くことができませんでした。</sys:String>
+    <sys:String x:Key="LOCGameActivitySessionRestoreLogsCaption">Playnite ログ</sys:String>
+    <sys:String x:Key="LOCGameActivitySessionRestoreLogsOpenFailed">比較するために Playnite ログを開くことができませんでした。詳細は extensions.log を確認してください。</sys:String>
+    <sys:String x:Key="LOCGameActivityLogFilesFilter">ログファイル</sys:String>
+    <sys:String x:Key="LOCGameActivityAllFilesFilter">すべてのファイル</sys:String>
 
 </ResourceDictionary>
