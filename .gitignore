@@ -2,6 +2,7 @@
 # ai-shared/scripts/sync-versioned.ps1)
 .ai/
 .agents/
+.claude/
 .tasks/
 .study/
 .issues/
@@ -13,6 +14,8 @@
 .semgrep/
 .semgrepignore
 .graphifyignore
+AGENTS.md
+CLAUDE.md
 
 # Secrets locaux d'outillage (tokens API)
 .env
