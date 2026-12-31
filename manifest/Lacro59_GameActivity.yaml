@@ -317,3 +317,25 @@ Packages:
       - 'Fixed: Crash when opening View all game activity with cumulative store charts enabled'
       - 'Fixed: Last activity dates follow Playnite absolute/relative date settings'
       - 'Updated: Translations'
+  - Version: 3.8
+    RequiredApiVersion: 6.19.0
+    ReleaseDate: 2026-12-31
+    PackageUrl: https://github.com/Lacro59/playnite-gameactivity-plugin/releases/download/v3.8/playnite-gameactivity-plugin_3_8.pext
+    Changelog:
+      - 'Added: Automatic ZIP backups of session history, with compare and restore'
+      - 'Added: Restore missing sessions from Playnite logs'
+      - 'Added: Create a session from the game menu'
+      - 'Added: Search by name on the data mismatch screen'
+      - 'Added: Choose custom icons for game sources'
+      - 'Added: Day chart by game for sources, with an Others percent threshold'
+      - 'Added: Theme colours for chart axes and labels'
+      - 'Added: Daily charts are no longer limited to five sessions'
+      - 'Added: Playtime snapshot before applying a mismatch to Playnite'
+      - 'Fixed: Log chart follows the selected session instead of the last one'
+      - 'Fixed: Session backup kept until the session is saved'
+      - 'Fixed: Session date and time shown in the game view'
+      - 'Fixed: Crash when creating a log package if a log file is locked'
+      - 'Fixed: RTSS FPS spikes from unrelated process samples (thanks to Sebastian Köttinger)'
+      - 'Improved: Settings layout, game menu grouping, and home/single views'
+      - 'Improved: Log chart series visibility is remembered automatically'
+      - 'Updated: Translations'
