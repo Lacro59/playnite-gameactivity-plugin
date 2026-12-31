@@ -111,7 +111,7 @@ namespace GameActivity.Models
             LocalDateTimeConverter localDateTimeConverter = new LocalDateTimeConverter();
 
             var title = data.Name;
-            var AvgFpsAllSession = data.AvgFpsAllSession.ToString();
+            var avgFps = data.AvgFpsAllSession;
             var icon = defaultIconConverter.Convert(data.Icon, null, null, null).ToString();
             var dateSession = localDateTimeConverter.Convert(data.LastActivity, null, null, CultureInfo.CurrentCulture).ToString();
             var LastSession = data.LastActivity == null ? string.Empty : ResourceProvider.GetString("LOCLastPlayedLabel") 
@@ -122,7 +122,7 @@ namespace GameActivity.Models
                 IconChar = null,
                 BottomLeft = PlayniteTools.GetSourceName(data.Id),
                 BottomCenter = null,
-                BottomRight = ResourceProvider.GetString("LOCGameActivityAvgFps") + " " + AvgFpsAllSession,
+                BottomRight = avgFps > 0 ? ResourceProvider.GetString("LOCGameActivityAvgFps") + " " + avgFps : null,
                 TopLeft = title,
                 TopRight = LastSession,
                 Keys = new List<ISearchKey<string>>() { new CommandItemKey() { Key = query, Weight = 1 } }
@@ -239,7 +239,7 @@ namespace GameActivity.Models
         private Task<IEnumerable<ISearchItem<string>>> SearchByTime(string query)
         {
             var parameters = GetParameters(query);
-			var db = GetDb(PluginDatabase.GetListGameActivity()).Where(x => x.AvgFpsAllSession != 0).ToList();
+            var db = GetDb(PluginDatabase.GetListGameActivity());
 
 			if (parameters.Count == 4)
             {
@@ -255,7 +255,7 @@ namespace GameActivity.Models
                                 double s = GetElapsedSeconde(parameters[2], parameters[3]);
                                 foreach (var data in db)
                                 {
-                                    if (data.Items.Where(x => x.ElapsedSeconds >= s).Count() > 0)
+                                    if (data.Items.Any(x => x != null && x.ElapsedSeconds >= s))
                                     {
                                         search.Add(GetCommandItem(data, query));
                                     }
@@ -271,7 +271,7 @@ namespace GameActivity.Models
                                 double s = GetElapsedSeconde(parameters[2], parameters[3]);
                                 foreach (var data in db)
                                 {
-                                    if (data.Items.Where(x => x.ElapsedSeconds <= s).Count() > 0)
+                                    if (data.Items.Any(x => x != null && x.ElapsedSeconds <= s))
                                     {
                                         search.Add(GetCommandItem(data, query));
                                     }
@@ -299,7 +299,7 @@ namespace GameActivity.Models
                                 double sMax = GetElapsedSeconde(parameters[4], parameters[5]);
                                 foreach (var data in db)
                                 {
-                                    if (data.Items.Where(x => x.ElapsedSeconds >= sMin && x.ElapsedSeconds <= sMax).Count() > 0)
+                                    if (data.Items.Any(x => x != null && x.ElapsedSeconds >= sMin && x.ElapsedSeconds <= sMax))
                                     {
                                         search.Add(GetCommandItem(data, query));
                                     }
@@ -319,7 +319,7 @@ namespace GameActivity.Models
         private Task<IEnumerable<ISearchItem<string>>> SearchByDate(string query)
         {
             var parameters = GetParameters(query);
-			var db = GetDb(PluginDatabase.GetListGameActivity()).Where(x => x.AvgFpsAllSession != 0).ToList();
+            var db = GetDb(PluginDatabase.GetListGameActivity());
 
 			if (parameters.Count == 3)
             {
@@ -334,7 +334,7 @@ namespace GameActivity.Models
                                 DateTime date = DateTime.Parse(parameters[2] + " 00:00:00");
                                 foreach (var data in db)
                                 {
-                                    if (data.Items.Where(x => x.DateSession >= date).Count() > 0)
+                                    if (data.Items.Any(x => x != null && x.DateSession.ToLocalTime().Date >= date))
                                     {
                                         search.Add(GetCommandItem(data, query));
                                     }
@@ -347,10 +347,10 @@ namespace GameActivity.Models
                         case "<":
                             try
                             {
-                                DateTime date = DateTime.Parse(parameters[2] + " 23:59:59");
+                                DateTime date = DateTime.Parse(parameters[2] + " 00:00:00");
                                 foreach (var data in db)
                                 {
-                                    if (data.Items.Where(x => x.DateSession <= date).Count() > 0)
+                                    if (data.Items.Any(x => x != null && x.DateSession.ToLocalTime().Date <= date))
                                     {
                                         search.Add(GetCommandItem(data, query));
                                     }
@@ -375,10 +375,12 @@ namespace GameActivity.Models
                             try
                             {
                                 DateTime dateMin = DateTime.Parse(parameters[1] + " 00:00:00");
-                                DateTime dateMax = DateTime.Parse(parameters[3] + " 23:59:59");
+                                DateTime dateMax = DateTime.Parse(parameters[3] + " 00:00:00");
                                 foreach (var data in db)
                                 {
-                                    if (data.Items.Where(x => x.DateSession >= dateMin && x.DateSession <= dateMax).Count() > 0)
+                                    if (data.Items.Where(x => x != null)
+                                        .Select(x => x.DateSession.ToLocalTime().Date)
+                                        .Any(date => date >= dateMin && date <= dateMax))
                                     {
                                         search.Add(GetCommandItem(data, query));
                                     }
