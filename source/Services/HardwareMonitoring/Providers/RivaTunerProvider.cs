@@ -26,9 +26,11 @@ namespace GameActivity.Services.HardwareMonitoring.Providers
 		private const int HEADER_APP_ENTRY_OFFSET_OFFSET = 12;
 		private const int HEADER_APP_ENUM_OFFSET_OFFSET = 16;
 
-		private const int APP_ENTRY_NAME_OFFSET = 4;
+		private const int HEADER_VERSION_OFFSET = 4;
+		private const int HEADER_FOREGROUND_PID_OFFSET = 68; // RTSS shared memory v2.16+
+		private const int APP_ENTRY_TIME0_OFFSET = 268;
+		private const int APP_ENTRY_TIME1_OFFSET = 272;
 		private const int APP_ENTRY_FRAMES_OFFSET = 276;
-		private const int APP_ENTRY_FRAME_TIME_OFFSET = 280;
 
 		private MemoryMappedFile _memoryMappedFile;
 		private MemoryMappedViewAccessor _accessor;
@@ -68,45 +70,7 @@ namespace GameActivity.Services.HardwareMonitoring.Providers
 			{
 				if (_accessor == null) return metrics;
 
-				uint entrySize = _accessor.ReadUInt32(HEADER_APP_ENTRY_SIZE_OFFSET);
-				uint entryOffset = _accessor.ReadUInt32(HEADER_APP_ENTRY_OFFSET_OFFSET);
-				uint appCount = _accessor.ReadUInt32(HEADER_APP_ENUM_OFFSET_OFFSET);
-
-				uint maxFrames = 0;
-				float detectedFps = 0;
-				string activeProcess = "Unknown";
-
-				for (uint i = 0; i < appCount; i++)
-				{
-					long baseOffset = entryOffset + (i * entrySize);
-
-					// Total frames rendered by this entry
-					uint dwFrames = _accessor.ReadUInt32(baseOffset + APP_ENTRY_FRAMES_OFFSET);
-
-					// We look for the entry with the highest frame count (the active game)
-					if (dwFrames > maxFrames)
-					{
-						uint dwFrameTime = _accessor.ReadUInt32(baseOffset + APP_ENTRY_FRAME_TIME_OFFSET);
-
-						if (dwFrameTime > 0)
-						{
-							maxFrames = dwFrames;
-							detectedFps = 1000000f / dwFrameTime;
-
-							// Debug: Get process name
-							byte[] nameBuffer = new byte[260];
-							_accessor.ReadArray(baseOffset + APP_ENTRY_NAME_OFFSET, nameBuffer, 0, 260);
-							activeProcess = Encoding.ASCII.GetString(nameBuffer).Split('\0')[0];
-						}
-					}
-				}
-
-				if (detectedFps > 0)
-				{
-					metrics.FPS = (int)Math.Round(detectedFps);
-					// Log only if you need to debug which app is being tracked
-					// logger.Debug($"[{ProviderName}] Tracking {activeProcess} at {metrics.FPS} FPS");
-				}
+				metrics.FPS = ReadFps(_accessor);
 			}
 			catch (Exception ex)
 			{
@@ -114,6 +78,42 @@ namespace GameActivity.Services.HardwareMonitoring.Providers
 			}
 
 			return metrics;
+		}
+
+		internal static int? ReadFps(MemoryMappedViewAccessor view)
+		{
+			uint size = view.ReadUInt32(HEADER_APP_ENTRY_SIZE_OFFSET);
+			uint start = view.ReadUInt32(HEADER_APP_ENTRY_OFFSET_OFFSET);
+			uint count = view.ReadUInt32(HEADER_APP_ENUM_OFFSET_OFFSET);
+			if (size < APP_ENTRY_FRAMES_OFFSET + sizeof(uint) || count > (view.Capacity - start) / size)
+				return null;
+
+			uint foreground = view.ReadUInt32(HEADER_VERSION_OFFSET) >= 0x00020010
+				? view.ReadUInt32(HEADER_FOREGROUND_PID_OFFSET) : 0;
+			int? single = null;
+			bool ambiguous = false;
+			for (uint i = 0; i < count; i++)
+			{
+				long offset = start + (long)i * size;
+				uint pid = view.ReadUInt32(offset);
+				if (pid == 0 || (foreground != 0 && pid != foreground)) continue;
+
+				// RTSS SDK: use the measurement interval, not the last frame duration.
+				uint t0 = view.ReadUInt32(offset + APP_ENTRY_TIME0_OFFSET);
+				uint t1 = view.ReadUInt32(offset + APP_ENTRY_TIME1_OFFSET);
+				uint frames = view.ReadUInt32(offset + APP_ENTRY_FRAMES_OFFSET);
+				uint elapsed = unchecked(t1 - t0);
+				if (t0 == 0 || elapsed == 0 || frames == 0) continue;
+
+				double fps = Math.Round(1000.0 * frames / elapsed);
+				if (fps < 1 || fps > 1000) continue;
+				if (foreground != 0) return (int)fps;
+
+				// Older RTSS versions may not identify the foreground application.
+				if (single.HasValue) ambiguous = true;
+				single = (int)fps;
+			}
+			return ambiguous ? null : single;
 		}
 
 		protected override void DisposeInternal()
