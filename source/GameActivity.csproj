@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
@@ -12,6 +12,10 @@
     <TargetFrameworkVersion>v4.6.2</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <Deterministic>true</Deterministic>
+    <!-- Host Playnite already ships Magick native; do not copy Magick.Native into the extension output. -->
+    <MagickCopyNativeWindows>false</MagickCopyNativeWindows>
+    <NuGetPackageImportStamp>
+    </NuGetPackageImportStamp>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
     <DebugSymbols>true</DebugSymbols>
@@ -83,11 +87,23 @@
     <Reference Include="LiveCharts.Wpf, Version=0.9.7.0, Culture=neutral, PublicKeyToken=0bc1f845d1ebb8df, processorArchitecture=MSIL">
       <HintPath>packages\LiveCharts.Wpf.0.9.7\lib\net45\LiveCharts.Wpf.dll</HintPath>
     </Reference>
+    <Reference Include="Magick.NET-Q8-x86, Version=14.17.0.0, Culture=neutral, PublicKeyToken=2004825badfa91ec, processorArchitecture=x86">
+      <HintPath>packages\Magick.NET-Q8-x86.14.17.2\lib\netstandard20\Magick.NET-Q8-x86.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Magick.NET.Core, Version=14.17.0.0, Culture=neutral, PublicKeyToken=2004825badfa91ec, processorArchitecture=MSIL">
+      <HintPath>packages\Magick.NET.Core.14.17.2\lib\netstandard20\Magick.NET.Core.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Magick.NET.SystemWindowsMedia, Version=8.0.0.0, Culture=neutral, PublicKeyToken=2004825badfa91ec, processorArchitecture=MSIL">
+      <HintPath>packages\Magick.NET.SystemWindowsMedia.8.0.28\lib\net462\Magick.NET.SystemWindowsMedia.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
     <Reference Include="MoreLinq, Version=3.3.2.0, Culture=neutral, PublicKeyToken=384d532d7e88985d, processorArchitecture=MSIL">
       <HintPath>packages\morelinq.3.3.2\lib\net451\MoreLinq.dll</HintPath>
     </Reference>
-    <Reference Include="Playnite.SDK, Version=6.16.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>packages\PlayniteSDK.6.16.0\lib\net462\Playnite.SDK.dll</HintPath>
+    <Reference Include="Playnite.SDK, Version=6.19.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>packages\PlayniteSDK.6.19.0\lib\net462\Playnite.SDK.dll</HintPath>
       <Private>False</Private>
     </Reference>
     <Reference Include="PresentationCore" />
@@ -164,8 +180,11 @@
     <Compile Include="Models\GameActivities.cs" />
     <Compile Include="Models\LibreHardwareData.cs" />
     <Compile Include="Models\ListActivities.cs" />
+    <Compile Include="Models\MismatchPlaytimeSnapshot.cs" />
     <Compile Include="Models\QuickSearchItemSource.cs" />
     <Compile Include="Models\RunningActivity.cs" />
+    <Compile Include="Models\SessionBackupModels.cs" />
+    <Compile Include="Models\SessionDiffModels.cs" />
     <Compile Include="Models\StoreColor.cs" />
     <Compile Include="Models\WarningData.cs" />
     <Compile Include="playnite-plugincommon\CommonPluginsControls\Controls\ComboBoxRemovable.xaml.cs">
@@ -246,6 +265,10 @@
     <Compile Include="Services\GameActivityDetailsExport.cs" />
     <Compile Include="Services\GameActivityMenus.cs" />
     <Compile Include="Services\GameActivityMonitoring.cs" />
+    <Compile Include="Services\MismatchPlaytimeSnapshotStore.cs" />
+    <Compile Include="Services\SessionBackupService.cs" />
+    <Compile Include="Services\SessionDiffService.cs" />
+    <Compile Include="Services\SessionLogParserService.cs" />
     <Compile Include="Services\ThresholdEvaluator.cs" />
     <Compile Include="Services\AlarmToast\AlarmToastNative.cs" />
     <Compile Include="Services\AlarmToast\GameWindowAnchor.cs" />
@@ -253,10 +276,14 @@
     <Compile Include="Services\AlarmToast\AlarmToastPlacer.cs" />
     <Compile Include="Services\AlarmToast\AlarmToastService.cs" />
     <Compile Include="Services\AggregatePieChartHelper.cs" />
+    <Compile Include="Services\ChartThemeBrushes.cs" />
+    <Compile Include="Services\ChartCategoricalColors.cs" />
+    <Compile Include="Services\ChartSessionSeriesBuilder.cs" />
+    <Compile Include="Services\GameActivityStats.cs" />
+    <Compile Include="Services\SourceIconResolver.cs" />
     <Compile Include="Views\AlarmToastView.xaml.cs">
       <DependentUpon>AlarmToastView.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Services\GameActivityStats.cs" />
     <Compile Include="Services\GameActivityTopPanelItem.cs" />
     <Compile Include="Services\GameActivityViewSidebar.cs" />
     <Compile Include="Services\HardwareMonitoring\Core\MonitoringConfiguration.cs" />
@@ -285,6 +312,9 @@
     <Compile Include="ViewModels\GameActivityViewSingleViewModel.cs" />
     <Compile Include="ViewModels\ProviderPerformanceChartsViewModel.cs" />
     <Compile Include="ViewModels\GamesDataMismatchViewModel.cs" />
+    <Compile Include="ViewModels\MismatchPlaytimeSnapshotsViewModel.cs" />
+    <Compile Include="ViewModels\GaBackupSettingsSectionViewModel.cs" />
+    <Compile Include="ViewModels\GameActivitySessionRestoreViewModel.cs" />
     <Compile Include="playnite-plugincommon\CommonPluginsControls\ViewsModels\TransfertDataViewModel.cs" />
     <Compile Include="Views\GameActivityAddTime.xaml.cs">
       <DependentUpon>GameActivityAddTime.xaml</DependentUpon>
@@ -338,6 +368,9 @@
     <Compile Include="Views\Settings\Sections\GaIgnoreMismatchSettingsSection.xaml.cs">
       <DependentUpon>GaIgnoreMismatchSettingsSection.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Views\Settings\Sections\GaBackupSettingsSection.xaml.cs">
+      <DependentUpon>GaBackupSettingsSection.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Views\ExcludeTrackingAddGamesView.xaml.cs">
       <DependentUpon>ExcludeTrackingAddGamesView.xaml</DependentUpon>
     </Compile>
@@ -352,6 +385,12 @@
     </Compile>
     <Compile Include="Views\ProviderPerformanceChartsView.xaml.cs">
       <DependentUpon>ProviderPerformanceChartsView.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\MismatchPlaytimeSnapshotsView.xaml.cs">
+      <DependentUpon>MismatchPlaytimeSnapshotsView.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\GameActivitySessionRestoreView.xaml.cs">
+      <DependentUpon>GameActivitySessionRestoreView.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\GamesDataMismatch.xaml.cs">
       <DependentUpon>GamesDataMismatch.xaml</DependentUpon>
@@ -479,6 +518,10 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Controls\PluginChartTime.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Resources\ChartAxisStyles.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -741,6 +784,10 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Page Include="Views\Settings\Sections\GaBackupSettingsSection.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="Views\ExcludeTrackingAddGamesView.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
@@ -756,6 +803,14 @@
     <Page Include="Views\ProviderPerformanceChartsView.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\MismatchPlaytimeSnapshotsView.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Views\GameActivitySessionRestoreView.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
     </Page>
     <Page Include="Views\GamesDataMismatch.xaml">
       <SubType>Designer</SubType>
@@ -801,4 +856,11 @@
   <PropertyGroup>
     <PostBuildEvent>powershell -ExecutionPolicy Unrestricted $(SolutionDir)..\build\build.ps1 -ConfigurationName $(ConfigurationName) -OutDir $(SolutionDir)$(OutDir) -SolutionDir $(SolutionDir)</PostBuildEvent>
   </PropertyGroup>
+  <Import Project="packages\Magick.NET-Q8-x86.14.17.2\build\netstandard20\Magick.NET-Q8-x86.targets" Condition="Exists('packages\Magick.NET-Q8-x86.14.17.2\build\netstandard20\Magick.NET-Q8-x86.targets')" />
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>Ce projet fait référence à des packages NuGet qui sont manquants sur cet ordinateur. Utilisez l'option de restauration des packages NuGet pour les télécharger. Pour plus d'informations, consultez http://go.microsoft.com/fwlink/?LinkID=322105. Le fichier manquant est : {0}.</ErrorText>
+    </PropertyGroup>
+    <Error Condition="!Exists('packages\Magick.NET-Q8-x86.14.17.2\build\netstandard20\Magick.NET-Q8-x86.targets')" Text="$([System.String]::Format('$(ErrorText)', 'packages\Magick.NET-Q8-x86.14.17.2\build\netstandard20\Magick.NET-Q8-x86.targets'))" />
+  </Target>
 </Project>

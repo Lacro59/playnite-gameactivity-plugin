@@ -4,6 +4,7 @@ using CommonPluginsControls.Controls;
 using CommonPluginsControls.LiveChartsCommon;
 using CommonPluginsShared;
 using GameActivity.Models;
+using GameActivity.Services;
 using LiveCharts.Wpf;
 using Playnite.SDK;
 
@@ -14,6 +15,22 @@ namespace GameActivity.Controls
     /// </summary>
     public partial class AggregateMonoChartView : UserControl
     {
+        /// <summary>Dependency property for <see cref="HasNoData"/>.</summary>
+        public static readonly DependencyProperty HasNoDataProperty = DependencyProperty.Register(
+            nameof(HasNoData),
+            typeof(bool),
+            typeof(AggregateMonoChartView),
+            new PropertyMetadata(false));
+
+        /// <summary>
+        /// True when the period has no series to render; drives the empty-state message.
+        /// </summary>
+        public bool HasNoData
+        {
+            get { return (bool)GetValue(HasNoDataProperty); }
+            set { SetValue(HasNoDataProperty, value); }
+        }
+
         /// <summary>True after the first successful <see cref="MarkLoaded"/>.</summary>
         public bool HasBeenLoaded { get; private set; }
 
@@ -56,6 +73,19 @@ namespace GameActivity.Controls
         public AggregateMonoChartView()
         {
             InitializeComponent();
+            Loaded += OnChartThemeLoaded;
+            Unloaded += OnChartThemeUnloaded;
+        }
+
+        private void OnChartThemeLoaded(object sender, RoutedEventArgs e)
+        {
+            ChartThemeBrushes.ApplyChartBrushOverrides(this, PART_Chart);
+        }
+
+        private void OnChartThemeUnloaded(object sender, RoutedEventArgs e)
+        {
+            Loaded -= OnChartThemeLoaded;
+            Unloaded -= OnChartThemeUnloaded;
         }
 
         /// <summary>

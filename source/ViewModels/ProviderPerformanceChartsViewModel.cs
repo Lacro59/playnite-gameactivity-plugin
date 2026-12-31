@@ -15,28 +15,14 @@ using System.Windows.Threading;
 namespace GameActivity.ViewModels
 {
     /// <summary>
-    /// Shared palette for provider lines and the global legend swatches.
+    /// Palette for provider lines and the global legend swatches.
+    /// Backed by <see cref="ChartCategoricalColors"/> (hardware providers, not games).
     /// </summary>
     internal static class ProviderChartColors
     {
-        private static readonly Color[] Palette =
-        {
-            Color.FromRgb(33, 150, 243),
-            Color.FromRgb(156, 39, 176),
-            Color.FromRgb(76, 175, 80),
-            Color.FromRgb(255, 152, 0),
-            Color.FromRgb(244, 67, 54),
-            Color.FromRgb(0, 150, 136),
-            Color.FromRgb(121, 85, 72),
-            Color.FromRgb(63, 81, 181)
-        };
-
         public static Brush CreateBrush(int index)
         {
-            Color c = Palette[index % Palette.Length];
-            var brush = new SolidColorBrush(c);
-            brush.Freeze();
-            return brush;
+            return ChartCategoricalColors.GetByIndex(index);
         }
     }
 

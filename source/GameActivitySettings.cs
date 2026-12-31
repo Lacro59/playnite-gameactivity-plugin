@@ -311,6 +311,19 @@ namespace GameActivity
         public SolidColorBrush ChartColors { get; set; } =
             (SolidColorBrush)BrushCache.FromHex("#2195f2");
 
+        /// <summary>
+        /// Sources day chart mode: false = single Total series; true = stacked by game (Top N + Others).
+        /// Dense periods (&gt; 62 days) always render Total regardless of this value.
+        /// </summary>
+        public bool DayChartByGame { get; set; } = false;
+
+        /// <summary>
+        /// Day chart by-game: minimum share of period playtime (0–100 %) to keep a named series.
+        /// Applied only when more than 10 games; remaining named series are still capped at Top 10.
+        /// 0 disables the percent filter (Top 10 only).
+        /// </summary>
+        public int DayChartOthersMinPercent { get; set; } = 5;
+
         #endregion
 
         #region Session Management
@@ -318,8 +331,13 @@ namespace GameActivity
         /// <summary>Add each session's playtime on top of the existing total instead of replacing it.</summary>
         public bool CumulPlaytimeSession { get; set; } = false;
 
+        private bool _cumulPlaytimeStore = false;
         /// <summary>Cumulate playtime from store data into the session total.</summary>
-        public bool CumulPlaytimeStore { get; set; } = false;
+        public bool CumulPlaytimeStore
+        {
+            get => _cumulPlaytimeStore;
+            set => SetValue(ref _cumulPlaytimeStore, value);
+        }
 
         /// <summary>Subtract PlayState paused time from the recorded session duration.</summary>
         public bool SubstPlayStateTime { get; set; } = false;
@@ -625,6 +643,64 @@ namespace GameActivity
 
         #endregion
 
+        #region Session Backup
+
+        private bool _autoBackupEnabled = true;
+        /// <summary>When true, a session archive may be created on Playnite startup according to <see cref="AutoBackupFrequency"/>.</summary>
+        public bool AutoBackupEnabled
+        {
+            get => _autoBackupEnabled;
+            set => SetValue(ref _autoBackupEnabled, value);
+        }
+
+        private SessionBackupFrequency _autoBackupFrequency = SessionBackupFrequency.OnceAWeek;
+        /// <summary>Cadence of automatic startup archives. Default is <see cref="SessionBackupFrequency.OnceAWeek"/>.</summary>
+        public SessionBackupFrequency AutoBackupFrequency
+        {
+            get => _autoBackupFrequency;
+            set => SetValue(ref _autoBackupFrequency, value);
+        }
+
+        private int _autoBackupMaxCount = 5;
+        /// <summary>
+        /// Maximum number of retained ZIP archives per retention group.
+        /// Startup and manual archives share one group; pre-restore snapshots are counted separately.
+        /// Values below 1 are treated as 1.
+        /// </summary>
+        public int AutoBackupMaxCount
+        {
+            get => _autoBackupMaxCount < 1 ? 1 : _autoBackupMaxCount;
+            set => SetValue(ref _autoBackupMaxCount, value < 1 ? 1 : value);
+        }
+
+        private string _autoBackupDirectory = string.Empty;
+        /// <summary>
+        /// Optional custom folder for ZIP archives.
+        /// Empty or whitespace uses the default <c>Backups</c> folder under the plugin user data path.
+        /// Relative paths are resolved under the plugin user data folder.
+        /// </summary>
+        public string AutoBackupDirectory
+        {
+            get => _autoBackupDirectory ?? string.Empty;
+            set => SetValue(ref _autoBackupDirectory, value ?? string.Empty);
+        }
+
+        /// <summary>UTC timestamp of the last successful automatic or manual session archive.</summary>
+        public DateTime AutoBackupLastDateUtc { get; set; } = DateTime.MinValue;
+
+        private bool _applyRestoreToPlaynite = false;
+        /// <summary>
+        /// When true, a selective restore also writes Playnite <c>Playtime</c>, <c>PlayCount</c> and <c>LastActivity</c>.
+        /// Default is false to avoid double-counting Playnite playtime.
+        /// </summary>
+        public bool ApplyRestoreToPlaynite
+        {
+            get => _applyRestoreToPlaynite;
+            set => SetValue(ref _applyRestoreToPlaynite, value);
+        }
+
+        #endregion
+
         #region Analysis & Statistics
 
         /// <summary>Number of days used as the time-grouping window for the playtime chart.</summary>
@@ -763,7 +839,7 @@ namespace GameActivity
     /// and orchestrates store-colour initialisation.
     /// </summary>
     public class GameActivitySettingsViewModel : PluginSettingsViewModel, IPluginSettingsViewModel
-	{ 
+	{
         private readonly GameActivity _plugin;
 
         private GameActivitySettings _editingClone;
@@ -917,6 +993,8 @@ namespace GameActivity
                 UpdateMissingStoreColors();
             }
 
+            EnsureStoreColorKinds(Settings);
+
             RefreshMsiAfterburnerMahmSensors();
             NotifyMonitoringProviderLatencyPillProperties();
             GameActivitySettingsView.CancelEditingExcludeTrackingChanges();
@@ -925,7 +1003,17 @@ namespace GameActivity
         /// <inheritdoc/>
         public void CancelEdit()
         {
-            Settings = _editingClone;
+            // Restore in place so theme controls keep the same PluginSettings instance.
+            CopySettingsValues(_editingClone, Settings);
+            GameActivitySettings persisted = _plugin.LoadPluginSettings<GameActivitySettings>();
+            if (Settings != null && persisted != null)
+            {
+                // Backup now persists only the last archive date; keep that stamp after Cancel.
+                Settings.AutoBackupLastDateUtc = persisted.AutoBackupLastDateUtc;
+            }
+
+            GameActivity.PluginDatabase.PluginSettings = this.Settings;
+
             GameActivitySettingsView.CancelEditingExcludeTrackingChanges();
         }
 
@@ -1173,7 +1261,7 @@ namespace GameActivity
 
         #endregion
 
-        #region Store colours 
+        #region Store colours
 
         /// <summary>
         /// Ensures <paramref name="settings"/>.<see cref="GameActivitySettings.IgnoredMismatchGameIds"/> is non-null.
@@ -1223,6 +1311,7 @@ namespace GameActivity
                 .Where(c => c != null && !string.IsNullOrEmpty(c.Name))
                 .ToList();
 
+            bool mutated = false;
             if (cleaned.Count != beforeCount)
             {
                 int removed = beforeCount - cleaned.Count;
@@ -1230,10 +1319,78 @@ namespace GameActivity
                     $"SanitizeStoreColors: removed {removed} invalid StoreColor entry/entries " +
                     $"(null entry or empty Name); {cleaned.Count} remaining.");
                 settings.StoreColors = cleaned;
-                return true;
+                mutated = true;
             }
 
-            return false;
+            if (EnsureStoreColorKinds(settings))
+            {
+                mutated = true;
+            }
+
+            return mutated;
+        }
+
+        /// <summary>
+        /// Resolves <see cref="StoreColor.Kind"/> for entries still at <see cref="StoreColorKind.Unknown"/>
+        /// by looking up <see cref="StoreColor.Id"/> in Playnite Sources then Platforms.
+        /// </summary>
+        /// <param name="settings">Settings instance; ignored if null.</param>
+        /// <returns><c>true</c> when at least one Kind was assigned.</returns>
+        internal static bool EnsureStoreColorKinds(GameActivitySettings settings)
+        {
+            if (settings?.StoreColors == null || settings.StoreColors.Count == 0)
+            {
+                return false;
+            }
+
+            int migrated = 0;
+            for (int i = 0; i < settings.StoreColors.Count; i++)
+            {
+                StoreColor entry = settings.StoreColors[i];
+                if (entry == null || entry.Kind != StoreColorKind.Unknown)
+                {
+                    continue;
+                }
+
+                StoreColorKind resolved = ResolveStoreColorKind(entry.Id);
+                if (resolved == StoreColorKind.Unknown)
+                {
+                    continue;
+                }
+
+                entry.Kind = resolved;
+                migrated++;
+            }
+
+            if (migrated > 0)
+            {
+                Common.LogDebug($"[StoreColors][kind] migrated count={migrated}");
+            }
+
+            return migrated > 0;
+        }
+
+        /// <summary>
+        /// Maps a Playnite database id to <see cref="StoreColorKind"/>.
+        /// </summary>
+        internal static StoreColorKind ResolveStoreColorKind(Guid id)
+        {
+            if (id == Guid.Empty || API.Instance?.Database == null)
+            {
+                return StoreColorKind.Unknown;
+            }
+
+            if (API.Instance.Database.Sources?.Get(id) != null)
+            {
+                return StoreColorKind.Source;
+            }
+
+            if (API.Instance.Database.Platforms?.Get(id) != null)
+            {
+                return StoreColorKind.Platform;
+            }
+
+            return StoreColorKind.Unknown;
         }
 
         /// <summary>
@@ -1277,7 +1434,13 @@ namespace GameActivity
                     continue;
                 }
 
-                Settings.StoreColors.Add(new StoreColor { Name = name, Id = id, Fill = GetColor(name) });
+                Settings.StoreColors.Add(new StoreColor
+                {
+                    Name = name,
+                    Id = id,
+                    Fill = GetColor(name),
+                    Kind = StoreColorKind.Source
+                });
                 existingByName.Add(name); // Keep the set in sync for the platforms loop below
             }
 
@@ -1298,7 +1461,13 @@ namespace GameActivity
                     continue;
                 }
 
-                Settings.StoreColors.Add(new StoreColor { Name = name, Id = platform.Id, Fill = GetColor(name) });
+                Settings.StoreColors.Add(new StoreColor
+                {
+                    Name = name,
+                    Id = platform.Id,
+                    Fill = GetColor(name),
+                    Kind = StoreColorKind.Platform
+                });
                 existingByName.Add(name);
             }
 
@@ -1342,7 +1511,13 @@ namespace GameActivity
                 {
                     continue;
                 }
-                byName[name] = new StoreColor { Name = name, Id = id, Fill = GetColor(name) };
+                byName[name] = new StoreColor
+                {
+                    Name = name,
+                    Id = id,
+                    Fill = GetColor(name),
+                    Kind = StoreColorKind.Source
+                };
             }
 
             // ── Platforms ─────────────────────────────────────────────────────────
@@ -1361,7 +1536,13 @@ namespace GameActivity
                 {
                     continue;
                 }
-                byName[name] = new StoreColor { Name = name, Id = platform.Id, Fill = GetColor(name) };
+                byName[name] = new StoreColor
+                {
+                    Name = name,
+                    Id = platform.Id,
+                    Fill = GetColor(name),
+                    Kind = StoreColorKind.Platform
+                };
             }
 
             return byName.Values

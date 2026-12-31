@@ -42,6 +42,14 @@ namespace GameActivity.Services
 		/// </summary>
 		public SystemConfigurationManager SystemConfigurationManager => _systemConfigurationManager.Value;
 
+		/// <summary>
+		/// Reloads <c>Configurations.json</c> after a backup restore so session configuration indexes stay valid.
+		/// </summary>
+		public void ReloadSystemConfigurations()
+		{
+			SystemConfigurationManager.ReloadFromDisk();
+		}
+
 		#endregion
 
 		#region Constructor

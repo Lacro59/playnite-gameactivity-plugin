@@ -8,6 +8,15 @@
              mc:Ignorable="d"
              d:DesignHeight="300" d:DesignWidth="600">
 
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/GameActivity;component/Resources/ChartAxisStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+        </ResourceDictionary>
+    </UserControl.Resources>
+
     <Border x:Name="PART_TotalHoursCard" Style="{DynamicResource CardBorder}" Padding="8" Margin="0">
         <Grid x:Name="PART_ChartGrid">
             <Grid.RowDefinitions>
@@ -27,21 +36,36 @@
             <lvc:CartesianChart x:Name="PART_Chart" LegendLocation="None"
                                 Grid.Row="1" Grid.Column="0"
                                 DisableAnimations="True" AnimationsSpeed="10"
-                                FontFamily="{DynamicResource CommonFont}">
+                                FontFamily="{DynamicResource FontFamily}">
+                <lvc:CartesianChart.Style>
+                    <Style TargetType="{x:Type lvc:CartesianChart}">
+                        <Setter Property="Visibility" Value="Visible" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding HasNoData, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </lvc:CartesianChart.Style>
                 <lvc:CartesianChart.DataTooltip>
                     <livechartscommon:CustomerToolTipForTime x:Name="PART_Chart_ToolTip" />
                 </lvc:CartesianChart.DataTooltip>
                 <lvc:CartesianChart.AxisX>
-                    <lvc:Axis x:Name="PART_Chart_X" ShowLabels="True"
-                              FontSize="{DynamicResource FontSize}" FontFamily="{DynamicResource CommonFont}">
+                    <lvc:Axis x:Name="PART_Chart_X"
+                              Style="{StaticResource GameActivityChartAxisStyle}"
+                              ShowLabels="True">
                         <lvc:Axis.Separator>
-                            <lvc:Separator Step="1" />
+                            <lvc:Separator Step="1" Stroke="{DynamicResource TextBrushDarker}" />
                         </lvc:Axis.Separator>
                     </lvc:Axis>
                 </lvc:CartesianChart.AxisX>
                 <lvc:CartesianChart.AxisY>
                     <lvc:Axis x:Name="PART_Chart_Y"
-                              FontSize="{DynamicResource FontSize}" FontFamily="{DynamicResource FontFamily}" />
+                              Style="{StaticResource GameActivityChartAxisStyle}">
+                        <lvc:Axis.Separator>
+                            <lvc:Separator Stroke="{DynamicResource TextBrushDarker}" />
+                        </lvc:Axis.Separator>
+                    </lvc:Axis>
                 </lvc:CartesianChart.AxisY>
             </lvc:CartesianChart>
 
@@ -49,12 +73,21 @@
                           Grid.Row="1" Grid.Column="1"
                           DisableAnimations="True" AnimationsSpeed="10"
                           Margin="8,0,0,0"
-                          FontFamily="{DynamicResource CommonFont}"
+                          FontFamily="{DynamicResource FontFamily}"
                           Visibility="Collapsed">
                 <lvc:PieChart.DataTooltip>
                     <livechartscommon:CustomerToolTipForTime x:Name="PART_ChartPie_ToolTip" />
                 </lvc:PieChart.DataTooltip>
             </lvc:PieChart>
+
+            <TextBlock Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
+                       Text="{DynamicResource LOCCommonNoDataAvailable}"
+                       Style="{DynamicResource BaseTextBlockStyle}"
+                       Foreground="{DynamicResource TextBrushDarker}"
+                       FontStyle="Italic"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       Visibility="{Binding HasNoData, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BooleanToVisibilityConverter}}" />
         </Grid>
     </Border>
 </UserControl>

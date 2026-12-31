@@ -27,8 +27,9 @@
     <UserControl.Resources>
         <commonpluginsshared:CompareValueConverter  x:Key="CompareValueConverter" />
         <commonpluginsshared:LocalDateTimeConverter x:Key="LocalDateTimeConverter" />
-        <converters:DateTimeToLastPlayedConverter   x:Key="DateTimeToLastPlayedConverter" />
+        <converters:DateTimeToSessionConverter      x:Key="DateTimeToSessionConverter" />
         <converters:PlayTimeToStringConverter       x:Key="PlayTimeToStringConverter" />
+
         <BooleanToVisibilityConverter               x:Key="BooleanToVisibilityConverter" />
         <commonpluginsshared:IndexConverter         x:Key="IndexConverter" />
         <converters:InvertedBoolenConverter         x:Key="InvertedBoolenConverter" />
@@ -69,7 +70,7 @@
             <!-- ── Top cluster: cover + title + stats ── -->
             <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
 
-                <!-- Cover image card -->
+                <!-- Cover image card (CardBorder; local radius/shadow for cover size) -->
                 <Border DockPanel.Dock="Left"
                         Style="{DynamicResource CardBorder}"
                         Margin="0,0,10,0"
@@ -214,7 +215,11 @@
                 </Border>
             </DockPanel>
 
-            <!-- ── Session list toolbar ── -->
+            <!-- ── Sessions: header + toolbar + list ── -->
+            <TextBlock DockPanel.Dock="Top"
+                       Style="{DynamicResource SectionHeaderText}"
+                       Text="{DynamicResource LOCGaSessionPlayed}" />
+
             <Border DockPanel.Dock="Top"
                     Style="{DynamicResource SectionBorder}"
                     Padding="8,6"
@@ -239,7 +244,7 @@
             </Border>
 
             <!-- ── Session ListView (LastChildFill) ── -->
-            <Border Style="{DynamicResource SectionBorder}" Padding="0" Margin="0,0,0,0">
+            <Border Style="{DynamicResource SectionBorder}" Padding="0" Margin="0">
                 <controlsShared:ListViewExtend x:Name="lvSessions"
                                                Style="{StaticResource {x:Type ListView}}"
                                                SelectionChanged="LvSessions_SelectionChanged"
@@ -289,14 +294,14 @@
                                     </DataTemplate>
                                 </GridViewColumn.CellTemplate>
                             </GridViewColumn>
-                            
+
                             <!-- Last session -->
-                            <GridViewColumn Width="140"
+                            <GridViewColumn Width="170"
                                             controlsShared:ListViewColumnOptions.SortMemberPath="GameLastActivity">
                                 <GridViewColumnHeader Content="{DynamicResource LOCGameActivityLvGamesLastActivity}" />
                                 <GridViewColumn.CellTemplate>
                                     <DataTemplate>
-                                        <TextBlock Text="{Binding GameLastActivity, Converter={StaticResource DateTimeToLastPlayedConverter}}"
+                                        <TextBlock Text="{Binding GameLastActivity, Converter={StaticResource DateTimeToSessionConverter}}"
                                                    ToolTip="{Binding GameLastActivity, Converter={StaticResource LocalDateTimeConverter}}"
                                                    Style="{DynamicResource ListExtendStyleTextBlock}" />
                                     </DataTemplate>
@@ -820,7 +825,7 @@
                     <!-- OS -->
                     <TextBlock Grid.Row="0" Grid.Column="4"
                                Style="{DynamicResource ViewColumnLabelText}"
-                               Text="OS" />
+                               Text="{DynamicResource LOCGameActivityLabelOs}" />
                     <TextBlock Grid.Row="0" Grid.Column="6"
                                Style="{DynamicResource ViewColumnValueText}"
                                Text="{Binding OsName}" />
@@ -828,7 +833,7 @@
                     <!-- CPU — full width -->
                     <TextBlock Grid.Row="2" Grid.Column="0"
                                Style="{DynamicResource ViewColumnLabelText}"
-                               Text="CPU" />
+                               Text="{DynamicResource LOCGameActivityLabelCpu}" />
                     <TextBlock Grid.Row="2" Grid.Column="2" Grid.ColumnSpan="5"
                                Style="{DynamicResource ViewColumnValueText}"
                                Text="{Binding CpuName}" />
@@ -836,7 +841,7 @@
                     <!-- GPU -->
                     <TextBlock Grid.Row="4" Grid.Column="0"
                                Style="{DynamicResource ViewColumnLabelText}"
-                               Text="GPU" />
+                               Text="{DynamicResource LOCGameActivityLabelGpu}" />
                     <TextBlock Grid.Row="4" Grid.Column="2"
                                Style="{DynamicResource ViewColumnValueText}"
                                Text="{Binding GpuName}" />
@@ -844,7 +849,7 @@
                     <!-- RAM -->
                     <TextBlock Grid.Row="4" Grid.Column="4"
                                Style="{DynamicResource ViewColumnLabelText}"
-                               Text="RAM" />
+                               Text="{DynamicResource LOCGameActivityLabelRam}" />
                     <TextBlock Grid.Row="4" Grid.Column="6"
                                Style="{DynamicResource ViewColumnValueText}"
                                Text="{Binding RamUsage}" />

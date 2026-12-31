@@ -8,6 +8,26 @@
              mc:Ignorable="d"
              d:DesignHeight="400" d:DesignWidth="800">
 
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/GameActivity;component/Resources/ChartAxisStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+            <!-- Text toggle: NavToggleButton is 32×32 for icons; override Width for labels. -->
+            <Style x:Key="DayChartModeToggleButton" TargetType="ToggleButton"
+                   BasedOn="{StaticResource NavToggleButton}">
+                <Setter Property="Width" Value="Auto" />
+                <Setter Property="Height" Value="28" />
+                <Setter Property="MinWidth" Value="65" />
+                <Setter Property="Padding" Value="10,4" />
+                <Setter Property="FontFamily" Value="{DynamicResource CommonFont}" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="Margin" Value="0" />
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
     <!-- Sources aggregate: total + day + week (fixed layout). -->
     <Grid x:Name="PART_SourcesChartsGrid">
         <Grid.RowDefinitions>
@@ -37,36 +57,85 @@
                            HorizontalAlignment="Center"
                            Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" />
 
-                <lvc:CartesianChart x:Name="PART_ChartTotal" LegendLocation="None"
-                                    Grid.Row="1" Grid.Column="0"
-                                    DisableAnimations="True" AnimationsSpeed="10"
-                                    FontFamily="{DynamicResource CommonFont}">
-                    <lvc:CartesianChart.DataTooltip>
-                        <livechartscommon:CustomerToolTipForTime x:Name="PART_ChartTotal_ToolTip" />
-                    </lvc:CartesianChart.DataTooltip>
-                    <lvc:CartesianChart.AxisX>
-                        <lvc:Axis x:Name="PART_ChartTotal_X" ShowLabels="True"
-                                  FontSize="{DynamicResource FontSize}" FontFamily="{DynamicResource CommonFont}">
-                            <lvc:Axis.Separator>
-                                <lvc:Separator Step="1" />
-                            </lvc:Axis.Separator>
-                        </lvc:Axis>
-                    </lvc:CartesianChart.AxisX>
-                    <lvc:CartesianChart.AxisY>
-                        <lvc:Axis x:Name="PART_ChartTotal_Y"
-                                  FontSize="{DynamicResource FontSize}" FontFamily="{DynamicResource FontFamily}" />
-                    </lvc:CartesianChart.AxisY>
-                </lvc:CartesianChart>
+                <Grid Grid.Row="1" Grid.Column="0">
+                    <Grid.Style>
+                        <Style TargetType="{x:Type Grid}">
+                            <Setter Property="Visibility" Value="Visible" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding HasNoDataTotal, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Grid.Style>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <lvc:CartesianChart x:Name="PART_ChartTotal" LegendLocation="None"
+                                        Grid.Row="0"
+                                        DisableAnimations="True" AnimationsSpeed="10"
+                                        FontFamily="{DynamicResource CommonFont}">
+                        <lvc:CartesianChart.DataTooltip>
+                            <livechartscommon:CustomerToolTipForTime x:Name="PART_ChartTotal_ToolTip" />
+                        </lvc:CartesianChart.DataTooltip>
+                        <lvc:CartesianChart.AxisX>
+                            <lvc:Axis x:Name="PART_ChartTotal_X"
+                                      Style="{StaticResource GameActivityChartAxisStyle}"
+                                      ShowLabels="True"
+                                      FontFamily="{DynamicResource CommonFont}">
+                                <lvc:Axis.Separator>
+                                    <lvc:Separator Step="1" Stroke="{DynamicResource TextBrushDarker}" />
+                                </lvc:Axis.Separator>
+                            </lvc:Axis>
+                        </lvc:CartesianChart.AxisX>
+                        <lvc:CartesianChart.AxisY>
+                            <lvc:Axis x:Name="PART_ChartTotal_Y"
+                                      Style="{StaticResource GameActivityChartAxisStyle}">
+                                <lvc:Axis.Separator>
+                                    <lvc:Separator Stroke="{DynamicResource TextBrushDarker}" />
+                                </lvc:Axis.Separator>
+                            </lvc:Axis>
+                        </lvc:CartesianChart.AxisY>
+                    </lvc:CartesianChart>
+
+                    <!-- Source icons under columns (Images/Sources → platform → glyph/name). Hidden when ShowLauncherIcons is off. -->
+                    <UniformGrid x:Name="PART_ChartTotalSourceIcons"
+                                 Grid.Row="1"
+                                 Rows="1"
+                                 Margin="0,2,0,0"
+                                 Visibility="Collapsed" />
+                </Grid>
 
                 <lvc:PieChart x:Name="PART_ChartTotalPie" LegendLocation="None"
                               Grid.Row="1" Grid.Column="1"
                               DisableAnimations="True" AnimationsSpeed="10"
                               Margin="8,0,0,0"
                               FontFamily="{DynamicResource CommonFont}">
+                    <lvc:PieChart.Style>
+                        <Style TargetType="{x:Type lvc:PieChart}">
+                            <Setter Property="Visibility" Value="Visible" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding HasNoDataTotal, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </lvc:PieChart.Style>
                     <lvc:PieChart.DataTooltip>
                         <livechartscommon:CustomerToolTipForTime x:Name="PART_ChartTotalPie_ToolTip" />
                     </lvc:PieChart.DataTooltip>
                 </lvc:PieChart>
+
+                <TextBlock Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
+                           Text="{DynamicResource LOCCommonNoDataAvailable}"
+                           Style="{DynamicResource BaseTextBlockStyle}"
+                           Foreground="{DynamicResource TextBrushDarker}"
+                           FontStyle="Italic"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           Visibility="{Binding HasNoDataTotal, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BooleanToVisibilityConverter}}" />
             </Grid>
         </Border>
 
@@ -86,23 +155,74 @@
                 <lvc:CartesianChart x:Name="PART_ChartByDay" LegendLocation="None" Grid.Row="1"
                                     DisableAnimations="True" AnimationsSpeed="10"
                                     FontSize="{DynamicResource FontSize}" FontFamily="{DynamicResource CommonFont}">
+                    <lvc:CartesianChart.Style>
+                        <Style TargetType="{x:Type lvc:CartesianChart}">
+                            <Setter Property="Visibility" Value="Visible" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding HasNoDataDay, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </lvc:CartesianChart.Style>
                     <lvc:CartesianChart.DataTooltip>
                         <livechartscommon:CustomerToolTipForTime x:Name="PART_ChartByDay_ToolTip" />
                     </lvc:CartesianChart.DataTooltip>
                     <lvc:CartesianChart.AxisX>
-                        <lvc:Axis x:Name="PART_ChartByDay_X" ShowLabels="True" LabelsRotation="30">
+                        <lvc:Axis x:Name="PART_ChartByDay_X"
+                                  Style="{StaticResource GameActivityChartAxisStyle}"
+                                  ShowLabels="True"
+                                  LabelsRotation="30">
                             <lvc:Axis.Separator>
-                                <lvc:Separator Step="1" />
+                                <lvc:Separator Step="1" Stroke="{DynamicResource TextBrushDarker}" />
                             </lvc:Axis.Separator>
                         </lvc:Axis>
                     </lvc:CartesianChart.AxisX>
                     <lvc:CartesianChart.AxisY>
                         <lvc:Axis x:Name="PART_ChartByDay_Y"
-                                  FontSize="{DynamicResource FontSize}" FontFamily="{DynamicResource FontFamily}" />
+                                  Style="{StaticResource GameActivityChartAxisStyle}">
+                            <lvc:Axis.Separator>
+                                <lvc:Separator Stroke="{DynamicResource TextBrushDarker}" />
+                            </lvc:Axis.Separator>
+                        </lvc:Axis>
                     </lvc:CartesianChart.AxisY>
                 </lvc:CartesianChart>
 
-                <Label Grid.Row="2" FontSize="12" Content=" " />
+                <TextBlock Grid.Row="1"
+                           Text="{DynamicResource LOCCommonNoDataAvailable}"
+                           Style="{DynamicResource BaseTextBlockStyle}"
+                           Foreground="{DynamicResource TextBrushDarker}"
+                           FontStyle="Italic"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           Visibility="{Binding HasNoDataDay, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BooleanToVisibilityConverter}}" />
+
+                <StackPanel x:Name="PART_DayChartModePanel" Grid.Row="2"
+                            Orientation="Horizontal"
+                            HorizontalAlignment="Center"
+                            Margin="0,4,0,0">
+                    <StackPanel.Style>
+                        <Style TargetType="{x:Type StackPanel}">
+                            <Setter Property="Visibility" Value="Visible" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding HasNoDataDay, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
+                    <ToggleButton x:Name="PART_DayChartTotal"
+                                  Content="{DynamicResource LOCGameActivityDayChartTotal}"
+                                  Style="{StaticResource DayChartModeToggleButton}"
+                                  Margin="0,0,8,0"
+                                  IsChecked="True"
+                                  Click="DayChartModeToggle_Click" />
+                    <ToggleButton x:Name="PART_DayChartByGame"
+                                  Content="{DynamicResource LOCGameActivityDayChartByGame}"
+                                  Style="{StaticResource DayChartModeToggleButton}"
+                                  IsChecked="False"
+                                  Click="DayChartModeToggle_Click" />
+                </StackPanel>
             </Grid>
         </Border>
 
@@ -121,21 +241,47 @@
                 <lvc:CartesianChart x:Name="PART_ChartByWeek" LegendLocation="None" Grid.Row="1"
                                     DisableAnimations="True" AnimationsSpeed="10"
                                     FontSize="{DynamicResource FontSize}" FontFamily="{DynamicResource CommonFont}">
+                    <lvc:CartesianChart.Style>
+                        <Style TargetType="{x:Type lvc:CartesianChart}">
+                            <Setter Property="Visibility" Value="Visible" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding HasNoDataWeek, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </lvc:CartesianChart.Style>
                     <lvc:CartesianChart.DataTooltip>
                         <livechartscommon:CustomerToolTipForMultipleTime x:Name="PART_ChartByWeek_ToolTip" />
                     </lvc:CartesianChart.DataTooltip>
                     <lvc:CartesianChart.AxisX>
-                        <lvc:Axis x:Name="PART_ChartByWeek_X" ShowLabels="True" FontSize="14" LabelsRotation="40">
+                        <lvc:Axis x:Name="PART_ChartByWeek_X"
+                                  Style="{StaticResource GameActivityChartAxisStyle}"
+                                  ShowLabels="True"
+                                  LabelsRotation="30">
                             <lvc:Axis.Separator>
-                                <lvc:Separator Step="1" />
+                                <lvc:Separator Step="1" Stroke="{DynamicResource TextBrushDarker}" />
                             </lvc:Axis.Separator>
                         </lvc:Axis>
                     </lvc:CartesianChart.AxisX>
                     <lvc:CartesianChart.AxisY>
                         <lvc:Axis x:Name="PART_ChartByWeek_Y"
-                                  FontSize="{DynamicResource FontSize}" FontFamily="{DynamicResource FontFamily}" />
+                                  Style="{StaticResource GameActivityChartAxisStyle}">
+                            <lvc:Axis.Separator>
+                                <lvc:Separator Stroke="{DynamicResource TextBrushDarker}" />
+                            </lvc:Axis.Separator>
+                        </lvc:Axis>
                     </lvc:CartesianChart.AxisY>
                 </lvc:CartesianChart>
+
+                <TextBlock Grid.Row="1"
+                           Text="{DynamicResource LOCCommonNoDataAvailable}"
+                           Style="{DynamicResource BaseTextBlockStyle}"
+                           Foreground="{DynamicResource TextBrushDarker}"
+                           FontStyle="Italic"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           Visibility="{Binding HasNoDataWeek, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BooleanToVisibilityConverter}}" />
             </Grid>
         </Border>
     </Grid>

@@ -1,5 +1,6 @@
 using GameActivity.Services;
 using GameActivity.ViewModels;
+using LiveCharts.Wpf;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -28,6 +29,20 @@ namespace GameActivity.Views
         {
             var vm = DataContext as ProviderPerformanceChartsViewModel;
             vm?.Dispose();
+        }
+
+        /// <summary>
+        /// Applies optional <c>GameActivityChart*</c> overrides once each metric chart enters the tree.
+        /// </summary>
+        private void OnMetricChartLoaded(object sender, RoutedEventArgs e)
+        {
+            CartesianChart chart = sender as CartesianChart;
+            if (chart == null)
+            {
+                return;
+            }
+
+            ChartThemeBrushes.ApplyChartBrushOverrides(chart, chart);
         }
     }
 }

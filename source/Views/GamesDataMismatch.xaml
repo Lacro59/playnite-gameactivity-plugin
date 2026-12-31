@@ -7,6 +7,7 @@
              xmlns:vm="clr-namespace:GameActivity.ViewModels"
              xmlns:controls="clr-namespace:CommonPluginsControls.Controls"
              xmlns:controlsShared="clr-namespace:CommonPluginsShared.Controls"
+             xmlns:playnitecontrols="clr-namespace:CommonPluginsControls.PlayniteControls"
              xmlns:converters="clr-namespace:CommonPlayniteShared.Converters"
              xmlns:commands="clr-namespace:CommonPluginsShared.Commands"
              mc:Ignorable="d"
@@ -124,7 +125,7 @@
     <Border Style="{DynamicResource TopSeparatorBorder}"
             DockPanel.Dock="Bottom"
             Margin="0,8,0,0">
-        
+
         <DockPanel LastChildFill="True" Margin="10">
 
             <!-- ── Bottom toolbar ─────────────────────────────────────────────── -->
@@ -133,11 +134,20 @@
 
                 <DockPanel LastChildFill="False" Margin="0,6,0,0">
 
-                    <!-- Apply-all button – CanExecute drives IsEnabled automatically -->
+                    <!-- Close button (right-anchored first so it stays outermost) -->
+                    <Button x:Name="PART_BtClose"
+                            Content="{DynamicResource LOCCloseLabel}"
+                            Style="{StaticResource SecondaryButton}"
+                            DockPanel.Dock="Right"
+                            Command="{x:Static commands:CommandsWindows.CloseHostWindow}"
+                            CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=UserControl}}" />
+
+                    <!-- Apply-all button – CanExecute drives IsEnabled; label includes visible count -->
                     <Button DockPanel.Dock="Right"
                             Style="{StaticResource PrimaryButton}"
+                            Margin="0,0,8,0"
                             Command="{Binding ApplyAllCommand}"
-                            ToolTip="{DynamicResource LOCGaDataMismatchApplyAllTooltip}">
+                            ToolTip="{Binding ApplyAllTooltip}">
                         <StackPanel Orientation="Horizontal">
                             <!-- Icon from CommonFont + label -->
                             <TextBlock FontFamily="{DynamicResource CommonFont}"
@@ -145,28 +155,47 @@
                                    Style="{DynamicResource BaseTextBlockStyle}"
                                    VerticalAlignment="Center"
                                    Margin="0,0,6,0" />
-                            <TextBlock Text="{DynamicResource LOCGaGaToPlaynite}"
+                            <TextBlock Text="{Binding ApplyAllButtonText}"
                                    Style="{DynamicResource BaseTextBlockStyle}"
                                    VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
 
-                    <!-- Close button (right-anchored first so it stays outermost) -->
-                    <Button x:Name="PART_BtClose"
-                            Content="{DynamicResource LOCCloseLabel}"
+                    <!-- Local playtime snapshot history (restore / export / view) -->
+                    <Button DockPanel.Dock="Left"
                             Style="{StaticResource SecondaryButton}"
-                            DockPanel.Dock="Right"
-                            Margin="0,0,8,0"
-                            Command="{x:Static commands:CommandsWindows.CloseHostWindow}"
-                            CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=UserControl}}" />
-                    
+                            Command="{Binding OpenSnapshotsCommand}"
+                            ToolTip="{DynamicResource LOCGaMismatchSnapshotsOpenTooltip}">
+                        <StackPanel Orientation="Horizontal">
+                            <ContentControl Content="{DynamicResource OpenFolderIcon}"
+                                            VerticalAlignment="Center"
+                                            Margin="0,0,6,0" />
+                            <TextBlock Text="{DynamicResource LOCGaMismatchSnapshotsOpen}"
+                                       Style="{DynamicResource BaseTextBlockStyle}"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+
                 </DockPanel>
             </Border>
 
+            <!-- ── Session name search ────────────────────────────────────────── -->
+            <StackPanel DockPanel.Dock="Top"
+                        Orientation="Horizontal"
+                        VerticalAlignment="Center"
+                        Margin="0,0,0,10">
+                <TextBlock Text="{DynamicResource LOCSearchLabel}"
+                           Style="{DynamicResource BaseTextBlockStyle}"
+                           VerticalAlignment="Center"
+                           Margin="0,0,6,0" />
+                <playnitecontrols:SearchBox Width="220"
+                                            Text="{Binding SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+            </StackPanel>
+
             <!-- ── Empty state overlay ────────────────────────────────────────── -->
             <!--
-                Shown when no mismatch exists. Lives in a Grid on top of the list
-                so the list can stay in the tree and keep its column sizing intact.
+                Shown when no mismatch exists, or when search matches nothing.
+                Lives in a Grid on top of the list so column sizing stays intact.
             -->
             <Grid>
 
@@ -357,14 +386,28 @@
                     </ListView.View>
                 </controlsShared:ListViewExtend>
 
-                <!-- Empty-state card – overlays the list when HasData is false -->
+                <!-- Empty-state card – no mismatches at all -->
                 <Border Style="{StaticResource CardBorder}"
                     Visibility="{Binding EmptyStateVisibility}"
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center"
                     Padding="32,20">
-                    
+
                     <TextBlock Text="{DynamicResource LOCGaDataMismatchEmpty}"
+                           Style="{DynamicResource BaseTextBlockStyle}"
+                           Foreground="{DynamicResource TextBrushDarker}"
+                           FontSize="14"
+                           HorizontalAlignment="Center" />
+                </Border>
+
+                <!-- Filtered empty – mismatches exist but search matches none -->
+                <Border Style="{StaticResource CardBorder}"
+                    Visibility="{Binding FilteredEmptyVisibility}"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Padding="32,20">
+
+                    <TextBlock Text="{DynamicResource LOCGameActivityNoDataForFilters}"
                            Style="{DynamicResource BaseTextBlockStyle}"
                            Foreground="{DynamicResource TextBrushDarker}"
                            FontSize="14"

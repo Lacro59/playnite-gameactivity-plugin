@@ -26,6 +26,9 @@ namespace GameActivity
     {
         public override Guid Id { get; } = Guid.Parse("afbb1a0d-04a1-4d0c-9afa-c6e42ca855b4");
 
+		/// <summary>Running plugin instance, used to load persisted settings without saving an editing clone.</summary>
+		internal static GameActivity PluginInstance { get; private set; }
+
         internal TopPanelItem TopPanelItem { get; set; }
         internal SidebarItem SidebarItem { get; set; }
         internal SidebarItemControl SidebarItemControl { get; set; }
@@ -36,6 +39,8 @@ namespace GameActivity
 
 		public GameActivity(IPlayniteAPI api) : base(api, "GameActivity")
         {
+			PluginInstance = this;
+
             // Custom theme button
             EventManager.RegisterClassHandler(typeof(Button), Button.ClickEvent, new RoutedEventHandler(OnCustomThemeButtonClick));
 
@@ -313,6 +318,7 @@ namespace GameActivity
 
                     if (runningActivity == null)
                     {
+                        Logger.Info($"OnGameStopped: leaving SaveSession backup for CheckBackup - {game.Name} - {game.Id}");
                         return;
                     }
 
@@ -371,6 +377,19 @@ namespace GameActivity
                         PluginDatabase.SetThemesResources(PluginDatabase.GameContext);
                     }
 
+                    // Delete backup only after a successful persist so a crash mid-stop
+                    // still leaves SaveSession_*.json for CheckBackup recovery.
+                    string pathFileBackup = Path.Combine(PluginDatabase.Paths.PluginUserDataPath, $"SaveSession_{game.Id}.json");
+                    if (File.Exists(pathFileBackup))
+                    {
+                        FileSystem.DeleteFile(pathFileBackup);
+                        Logger.Info($"OnGameStopped: session backup deleted after Update - {game.Name} - {game.Id}");
+                    }
+                    else
+                    {
+                        Common.LogDebug($"OnGameStopped: no SaveSession backup to delete - {game.Name} - {game.Id}");
+                    }
+
                     // Delete running data
                     GameActivityMonitoring.RemoveRunningActivity(runningActivity);
                     Logger.Info($"OnGameStopped completed - {game.Name} - {game.Id} - Session:{sessionCorrelationId} - ElapsedSeconds:{elapsedSeconds}");
@@ -378,12 +397,9 @@ namespace GameActivity
                 catch (Exception ex)
                 {
                     Common.LogError(ex, false, true, PluginDatabase.PluginName);
+                    Logger.Warn($"OnGameStopped: session backup kept after failure - {game.Name} - {game.Id}");
                 }
             });
-
-            // Delete backup
-            string pathFileBackup = Path.Combine(PluginDatabase.Paths.PluginUserDataPath, $"SaveSession_{game.Id}.json");
-            FileSystem.DeleteFile(pathFileBackup);
         }
 
 		#endregion
@@ -437,7 +453,7 @@ namespace GameActivity
 
             return isTooHighComparedToWallClock && isMoreThanDoubleWallClock;
         }
-        
+
         #endregion
 
         #region Application event
@@ -470,6 +486,9 @@ namespace GameActivity
             // Check backup
             GameActivityMonitoring.CheckBackup();
 
+            // Automatic session archive (non-blocking)
+            SessionBackupService.StartStartupBackup();
+
 		}
 
         // Add code to be executed when Playnite is shutting down.
@@ -477,7 +496,7 @@ namespace GameActivity
         {
 
         }
-        
+
         #endregion
 
         // Add code to be executed when library is updated.
@@ -487,7 +506,7 @@ namespace GameActivity
         }
 
         #region Settings
-        
+
         public override ISettings GetSettings(bool firstRunSettings)
         {
             return PluginSettingsViewModel;
@@ -497,7 +516,7 @@ namespace GameActivity
         {
             return new GameActivitySettingsView(PluginSettingsViewModel);
         }
-        
+
         #endregion
     }
 }

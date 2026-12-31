@@ -2,7 +2,6 @@ using CommonPluginsShared;
 using CommonPluginsShared.Collections;
 using CommonPluginsShared.Interfaces;
 using CommonPluginsShared.Plugins;
-using GameActivity.Models.ExportData;
 using GameActivity;
 using Playnite.SDK;
 using Playnite.SDK.Models;
@@ -11,7 +10,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Runtime;
 
 namespace GameActivity.Services
 {
@@ -49,7 +47,12 @@ namespace GameActivity.Services
 		private string ChartIconPath => Path.Combine(_database.Paths.PluginPath, "Resources", "chart-646.png");
 
 		/// <summary>
-		/// Computes the Playnite menu section label.
+		/// Game context menu section (no <c>@</c> prefix — Playnite <c>@</c> applies to the main menu only).
+		/// </summary>
+		private string GameMenuSection => ResourceProvider.GetString("LOCGameActivity");
+
+		/// <summary>
+		/// Main menu section label.
 		/// Prepends <c>"@"</c> when <see cref="PluginSettings.MenuInExtensions"/> is <c>true</c>,
 		/// which instructs Playnite to nest the section under the Extensions sub-menu.
 		/// </summary>
@@ -79,27 +82,62 @@ namespace GameActivity.Services
 			}
 
 			// Capture before lambda to prevent unintended closure capture.
-			Game selectedGame = args.Games.First();
 			List<Game> selectedGames = args.Games.ToList();
+			bool singleSelection = selectedGames.Count == 1;
+			Game selectedGame = singleSelection ? selectedGames[0] : null;
 			bool allExcluded = selectedGames.All(g => Database.IsGameExcludedFromTracking(g));
-			string gameMenuSection = ResourceProvider.GetString("LOCGameActivity");
+			string gameMenuSection = GameMenuSection;
 
-			yield return new GameMenuItem
+			// View: exactly one selected game (aligned with Add session).
+			if (singleSelection)
 			{
-				Icon = ChartIconPath,
-				Description = ResourceProvider.GetString("LOCGameActivityViewGameActivity"),
-				Action = (menuArgs) =>
+				yield return new GameMenuItem
 				{
-					try
+					MenuSection = gameMenuSection,
+					Icon = ChartIconPath,
+					Description = ResourceProvider.GetString("LOCGameActivityViewGameActivity"),
+					Action = (menuArgs) =>
 					{
-						_database.PluginWindows.ShowPluginGameDataWindow(_plugin, selectedGame);
+						try
+						{
+							_database.PluginWindows.ShowPluginGameDataWindow(_plugin, selectedGame);
+						}
+						catch (Exception ex)
+						{
+							Common.LogError(ex, false, $"[GetGameMenuItems][View] Failed for '{selectedGame?.Name}'.");
+						}
 					}
-					catch (Exception ex)
+				};
+			}
+
+			// Add session: exactly one selected game, not excluded from tracking.
+			if (singleSelection && !Database.IsGameExcludedFromTracking(selectedGame))
+			{
+				yield return new GameMenuItem
+				{
+					MenuSection = gameMenuSection,
+					Description = ResourceProvider.GetString("LOCGaAddNewGameSession"),
+					Action = (menuArgs) =>
 					{
-						Common.LogError(ex, false, $"[GetGameMenuItems] Failed to open activity window for '{selectedGame?.Name}'.");
+						try
+						{
+							GameActivityWindows windows = _database.PluginWindows as GameActivityWindows;
+							GameActivity plugin = _plugin as GameActivity;
+							if (windows == null || plugin == null)
+							{
+								Logger.Warn("[GetGameMenuItems][AddSession] PluginWindows or plugin cast failed");
+								return;
+							}
+
+							_ = windows.ShowAddGameSessionDialog(plugin, selectedGame);
+						}
+						catch (Exception ex)
+						{
+							Common.LogError(ex, false, $"[GetGameMenuItems][AddSession] Failed for '{selectedGame?.Name}'.");
+						}
 					}
-				}
-			};
+				};
+			}
 
 			yield return new GameMenuItem
 			{
@@ -111,13 +149,19 @@ namespace GameActivity.Services
 				{
 					try
 					{
-						foreach (Game game in selectedGames)
+						IEnumerable<Game> games = menuArgs?.Games != null && menuArgs.Games.Any()
+							? menuArgs.Games
+							: selectedGames;
+
+						int count = 0;
+						foreach (Game game in games)
 						{
 							if (game == null)
 							{
 								continue;
 							}
 
+							count++;
 							if (allExcluded)
 							{
 								Database.RemoveExcludeTrackingTag(game);
@@ -127,10 +171,12 @@ namespace GameActivity.Services
 								Database.AddExcludeTrackingTag(game);
 							}
 						}
+
+						Common.LogDebug($"[GetGameMenuItems][Exclude] toggled allExcluded={allExcluded} count={count}");
 					}
 					catch (Exception ex)
 					{
-						Common.LogError(ex, false, $"[GetGameMenuItems] Failed to toggle exclude tracking for selection ({selectedGames.Count} game(s)).");
+						Common.LogError(ex, false, $"[GetGameMenuItems][Exclude] Failed for selection ({selectedGames.Count} game(s)).");
 					}
 				}
 			};
@@ -247,6 +293,42 @@ namespace GameActivity.Services
 					catch (Exception ex)
 					{
 						Common.LogError(ex, false, "[GetMainMenuItems] Failed to open transfer data window.");
+					}
+				}
+			};
+
+			yield return new MainMenuItem
+			{
+				MenuSection = section,
+				Description = ResourceProvider.GetString("LOCGameActivityBackupCompareLogs"),
+				Action = (menuArgs) =>
+				{
+					try
+					{
+						GameActivityWindows windows = _database.PluginWindows as GameActivityWindows;
+						windows?.ShowSessionRestoreFromLogs();
+					}
+					catch (Exception ex)
+					{
+						Common.LogError(ex, false, "[GetMainMenuItems] Failed to open session restore from Playnite logs.");
+					}
+				}
+			};
+
+			yield return new MainMenuItem
+			{
+				MenuSection = section,
+				Description = ResourceProvider.GetString("LOCGameActivityBackupCompareLogFile"),
+				Action = (menuArgs) =>
+				{
+					try
+					{
+						GameActivityWindows windows = _database.PluginWindows as GameActivityWindows;
+						windows?.ShowSessionRestoreFromLogFile();
+					}
+					catch (Exception ex)
+					{
+						Common.LogError(ex, false, "[GetMainMenuItems] Failed to open session restore from a log file.");
 					}
 				}
 			};
