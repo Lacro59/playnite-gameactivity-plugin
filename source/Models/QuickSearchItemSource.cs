@@ -334,7 +334,7 @@ namespace GameActivity.Models
                                 DateTime date = DateTime.Parse(parameters[2] + " 00:00:00");
                                 foreach (var data in db)
                                 {
-                                    if (data.Items.Any(x => x != null && x.DateSession >= date))
+                                    if (data.Items.Any(x => x != null && x.DateSession.ToLocalTime().Date >= date))
                                     {
                                         search.Add(GetCommandItem(data, query));
                                     }
@@ -347,10 +347,10 @@ namespace GameActivity.Models
                         case "<":
                             try
                             {
-                                DateTime date = DateTime.Parse(parameters[2] + " 23:59:59");
+                                DateTime date = DateTime.Parse(parameters[2] + " 00:00:00");
                                 foreach (var data in db)
                                 {
-                                    if (data.Items.Any(x => x != null && x.DateSession <= date))
+                                    if (data.Items.Any(x => x != null && x.DateSession.ToLocalTime().Date <= date))
                                     {
                                         search.Add(GetCommandItem(data, query));
                                     }
@@ -375,10 +375,12 @@ namespace GameActivity.Models
                             try
                             {
                                 DateTime dateMin = DateTime.Parse(parameters[1] + " 00:00:00");
-                                DateTime dateMax = DateTime.Parse(parameters[3] + " 23:59:59");
+                                DateTime dateMax = DateTime.Parse(parameters[3] + " 00:00:00");
                                 foreach (var data in db)
                                 {
-                                    if (data.Items.Any(x => x != null && x.DateSession >= dateMin && x.DateSession <= dateMax))
+                                    if (data.Items.Where(x => x != null)
+                                        .Select(x => x.DateSession.ToLocalTime().Date)
+                                        .Any(date => date >= dateMin && date <= dateMax))
                                     {
                                         search.Add(GetCommandItem(data, query));
                                     }
